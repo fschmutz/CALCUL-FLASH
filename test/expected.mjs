@@ -180,6 +180,38 @@ export function expectedFromText(t) {
   if ((m = s.match(/^(\d+)\/(\d+) (?:en décimal|as a decimal)$/))) {
     return +m[1] / +m[2];
   }
+  if ((m = s.match(/^(?:Division euclidienne de|Euclidean division of) (\d+) (?:par|by) (\d+)\s*:\s*quotient\s*\?$/))) {
+    return Math.floor(+m[1] / +m[2]);
+  }
+  if ((m = s.match(/^(?:Division euclidienne de|Euclidean division of) (\d+) (?:par|by) (\d+)\s*:\s*(?:reste|remainder)\s*\?$/))) {
+    return +m[1] % +m[2];
+  }
+  if ((m = s.match(/^(\d+) × \? ≤ (\d+) < \1 × \(\? \+ 1\)$/))) {
+    return Math.floor(+m[2] / +m[1]);
+  }
+  if ((m = s.match(/^(\d+) (?:fleurs|billes|élèves|gâteaux|flowers|marbles|students|cakes) (?:en|in) (?:bouquets|boîtes|équipes|paquets|bunches|boxes|teams|packs) (?:de|of) (\d+)\s*:\s*(?:combien de bouquets|boîtes pleines|équipes complètes|paquets complets|how many bunches|full boxes|full teams|full packs)\s*\?$/))) {
+    return Math.floor(+m[1] / +m[2]);
+  }
+  if ((m = s.match(/^(\d+) (?:fleurs|billes|élèves|gâteaux|flowers|marbles|students|cakes) (?:en|in) (?:bouquets|boîtes|équipes|paquets|bunches|boxes|teams|packs) (?:de|of) (\d+)\s*:\s*(?:fleurs restantes|billes restantes|élèves restants|gâteaux restants|flowers left over|marbles left over|students left over|cakes left over)\s*\?$/))) {
+    return +m[1] % +m[2];
+  }
+  if ((m = s.match(/^(?:Cercle de rayon|Circle of radius) ([\d,]+) cm\s*:\s*(?:diamètre|diameter) \(cm\)\s*\?$/))) {
+    return Math.round(num(m[1]) * 2 * 1e6) / 1e6;
+  }
+  if ((m = s.match(/^(?:Cercle de diamètre|Circle of diameter) ([\d,]+) cm\s*:\s*(?:rayon|radius) \(cm\)\s*\?$/))) {
+    return Math.round(num(m[1]) / 2 * 1e6) / 1e6;
+  }
+  if ((m = s.match(/^[A-Z] (?:et|and) [A-Z] (?:sur le cercle|on circle) \(centre [A-Z]\)\. [A-Z]{2} = ([\d,]+) cm\. [A-Z]{2} = \? cm$/))) {
+    return num(m[1]);
+  }
+  if (/^\d+(?: [+\u2212] \d+){2,}$/.test(s)) {
+    const tokens = s.split(' ');
+    let acc = +tokens[0];
+    for (let i = 1; i < tokens.length; i += 2) {
+      acc = tokens[i] === '+' ? acc + +tokens[i + 1] : acc - +tokens[i + 1];
+    }
+    return acc;
+  }
   if ((m = s.match(/^(.+) × (.+)$/))) return num(m[1]) * num(m[2]);
   if ((m = s.match(/^(.+) ÷ (.+)$/))) return num(m[1]) / num(m[2]);
   if ((m = s.match(/^(.+) \+ (.+)$/))) return num(m[1]) + num(m[2]);

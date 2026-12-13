@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.13.1
+
+Three new French 6ème maths chapters join the cabinet, tagged with their syllabus source (`6e-dec2026:*`):
+
+- **`addsub` chains**: 3–4 term addition/subtraction chains without parentheses for age ≥ 10 (tier 2+), drilling strict left-to-right evaluation (`15 − 2 − 10 + 1 = 4`).
+- **`div` mode (Division)**: vocabulary (*multiple*, *diviseur*, *divisible par*), divisibility criteria for 2, 3, 4, 5, 9 and 10, and Euclidean division (`a = b × q + r` with `r < b`: quotient, remainder, short word problems, encadrement by consecutive multiples, vocabulary identification, and the `r ≥ b` validity trap).
+- **`geom` mode (Géométrie)**: circles & disks (vocab, distance vs segment, `d = 2r` / `r = d / 2`, equidistance & converse, disk vs circle), polygons & quadrilaterals (names 3–6, sides & diagonals, contour naming order trap), triangles (compass construction order, 5 special triangles with coded inline SVGs), and 4 special quadrilaterals with coded inline SVGs.
+
+The `choices` contract now supports both numeric and text options, `geom` renders CSP-safe inline SVG diagrams inside the question card, and `mix` draws from all 9 families.
+
 ## 2026.09.24.1
 
 Comparing two decimals is now a tap, not a typing exercise. `Le plus grand : 7,39 ou 7,425 ?` already prints
