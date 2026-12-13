@@ -53,18 +53,22 @@ export const STR = {
       deci: 'Décimaux',
       frac: 'Fractions & %',
       mes: 'Mesures',
+      div: 'Division',
+      geom: 'Géométrie',
       malin: 'Calcul malin',
       mix: 'Mélange total'
     },
     modeHint: {
       tables: "jusqu'à 12, et divisions",
-      addsub: '+ et − avec retenues',
+      addsub: '+ et −, retenues, gauche à droite',
       comp: 'à 100 et à 1000',
       deci: '×10, ×0,1, rangs, virgules, euros',
       frac: '3/4 de 40, 25 % de 60',
       mes: 'm, kg, L, €, durées, aires',
+      div: 'multiples, critères 2–10, euclidienne',
+      geom: 'cercles, disques, triangles, quadrilatères',
       malin: '× 5, × 9, × 11, × 25, carrés, doubles',
-      mix: 'les 7 familles, sans prévenir'
+      mix: 'les 9 familles, sans prévenir'
     },
     diff: {
       facile: '🙂 Facile',
@@ -154,18 +158,22 @@ export const STR = {
       deci: 'Decimals',
       frac: 'Fractions & %',
       mes: 'Measures',
+      div: 'Division',
+      geom: 'Geometry',
       malin: 'Smart tricks',
       mix: 'Full mix'
     },
     modeHint: {
       tables: 'up to 12, and division',
-      addsub: '+ and − with regrouping',
+      addsub: '+ and −, regrouping, left to right',
       comp: 'make 100 and 1000',
       deci: '×10, ×0,1, places, commas, euros',
       frac: '3/4 of 40, 25% of 60',
       mes: 'm, kg, L, €, time, area',
+      div: 'multiples, divisibility 2–10, remainders',
+      geom: 'circles, disks, triangles, quadrilaterals',
       malin: '× 5, × 9, × 11, × 25, squares, doubles',
-      mix: 'all 7 families, no warning'
+      mix: 'all 9 families, no warning'
     },
     diff: {
       facile: '🙂 Easy',

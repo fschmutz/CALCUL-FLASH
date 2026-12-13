@@ -90,8 +90,11 @@ function applyI18n() {
   $('setup1').textContent = T.setup1;
   $('diffEyebrow').textContent = T.setup2(player.age);
   $('setup3').textContent = T.setup3;
-  const modes = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'malin', 'mix'];
-  const ids = { tables: 'mTables', addsub: 'mAddsub', comp: 'mComp', deci: 'mDeci', frac: 'mFrac', mes: 'mMes', malin: 'mMalin', mix: 'mMix' };
+  const modes = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'malin', 'mix'];
+  const ids = {
+    tables: 'mTables', addsub: 'mAddsub', comp: 'mComp', deci: 'mDeci', frac: 'mFrac',
+    mes: 'mMes', div: 'mDiv', geom: 'mGeom', malin: 'mMalin', mix: 'mMix'
+  };
   modes.forEach((k) => {
     $(ids[k]).textContent = T.fam[k];
     $(ids[k] + 'H').textContent = T.modeHint[k];
@@ -210,19 +213,34 @@ function paintAnswer(bad) {
   else { el.classList.remove('empty'); el.textContent = Sstate.typed; }
 }
 function drawQ() {
-  let q, tries = 0;
+  let q, key, tries = 0;
   do {
     q = generateQuestion(Sstate.level, { mode, diff, age: player.age, lang });
+    key = q.svg ? q.t + '|' + q.a : q.t;
     tries++;
-  } while (tries < 40 && Sstate.recent.indexOf(q.t) !== -1);
-  Sstate.recent.push(q.t);
+  } while (tries < 40 && Sstate.recent.indexOf(key) !== -1);
+  Sstate.recent.push(key);
   if (Sstate.recent.length > 14) Sstate.recent.shift();
   return q;
+}
+function paintFigure(svgMarkup) {
+  const fig = $('qfig');
+  fig.replaceChildren();
+  if (!svgMarkup) { fig.classList.add('hide'); return; }
+  const doc = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (svg && svg.nodeName.toLowerCase() === 'svg') {
+    fig.appendChild(document.importNode(svg, true));
+    fig.classList.remove('hide');
+  } else {
+    fig.classList.add('hide');
+  }
 }
 function nextQ() {
   Sstate.q = drawQ(); Sstate.typed = ''; Sstate.qStart = performance.now(); Sstate.locked = false;
   const qt = $('qtext');
   qt.textContent = Sstate.q.t; $('qtag').textContent = Sstate.q.tag;
+  paintFigure(Sstate.q.svg);
   qt.classList.toggle('long', Sstate.q.t.length > 18);
   qt.classList.toggle('xlong', Sstate.q.t.length > 34);
   const c = $('qcard'); c.classList.remove('in', 'good', 'bad'); void c.offsetWidth; c.classList.add('in');
@@ -234,6 +252,12 @@ function choiceList() {
   const list = Sstate.q && Sstate.q.choices;
   return Array.isArray(list) && list.length > 1 ? list : null;
 }
+function isCorrectAnswer(given, expected) {
+  if (typeof expected === 'number' && typeof given === 'number') {
+    return Math.abs(given - expected) < 1e-9;
+  }
+  return given === expected;
+}
 /** A pick-one question swaps the pad and the typing display for one big button per option. */
 function paintChoices() {
   const box = $('choices');
@@ -242,10 +266,19 @@ function paintChoices() {
   box.classList.toggle('hide', !list);
   $('pad').classList.toggle('hide', !!list);
   $('ans').classList.toggle('hide', !!list);
-  if (!list) return paintAnswer(false);
+  if (!list) {
+    box.classList.remove('grid-2', 'stack');
+    return paintAnswer(false);
+  }
+  const maxLen = Math.max(...list.map((c) => String(c.label).length));
+  const isText = list.some((c) => typeof c.v === 'string' || /[^\d,−-]/.test(c.label));
+  box.classList.toggle('stack', maxLen > 24);
+  box.classList.toggle('grid-2', maxLen <= 24 && list.length >= 3);
   list.forEach((c, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'choice'; b.dataset.i = String(i);
+    b.type = 'button';
+    b.className = 'choice' + (isText ? ' text' : '');
+    b.dataset.i = String(i);
     b.textContent = c.label;
     b.setAttribute('aria-label', S().pickOne(c.label));
     box.appendChild(b);
@@ -257,7 +290,7 @@ function choose(i) {
   Sstate.locked = true;
   const c = list[i];
   const btn = $('choices').children[i];
-  if (btn) btn.classList.add(Math.abs(c.v - Sstate.q.a) < 1e-9 ? 'picked' : 'missed');
+  if (btn) btn.classList.add(isCorrectAnswer(c.v, Sstate.q.a) ? 'picked' : 'missed');
   resolve(c.v, c.label);
 }
 $('choices').addEventListener('click', (e) => {
@@ -265,7 +298,14 @@ $('choices').addEventListener('click', (e) => {
   if (b) choose(+b.dataset.i);
 });
 
-function answerString() { return fr(Sstate.q.a); }
+function answerString() {
+  const q = Sstate.q;
+  if (Array.isArray(q.choices)) {
+    const hit = q.choices.find((c) => isCorrectAnswer(c.v, q.a));
+    if (hit) return hit.label;
+  }
+  return typeof q.a === 'number' ? fr(q.a) : String(q.a);
+}
 function ready() {
   return Sstate.typed !== '' && Sstate.typed !== '-' && !Sstate.typed.endsWith(',');
 }
@@ -274,7 +314,7 @@ function submit() {
   resolve(parseFloat(Sstate.typed.replace(',', '.')), Sstate.typed);
 }
 function resolve(given, givenLabel) {
-  const ok = Math.abs(given - Sstate.q.a) < 1e-9;
+  const ok = isCorrectAnswer(given, Sstate.q.a);
   const secs = (performance.now() - Sstate.qStart) / 1000;
   Sstate.total++;
   const c = $('qcard');

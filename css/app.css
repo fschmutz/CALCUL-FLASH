@@ -178,6 +178,8 @@ body::before{
 .q-text.long{font-size:clamp(21px,6.2vw,28px);letter-spacing:.5px}
 .q-text.xlong{font-size:clamp(17px,5vw,23px);letter-spacing:0;line-height:1.25}
 .q-tag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8B6FC4;font-weight:600;margin-bottom:8px}
+.q-fig{margin:2px auto 8px;width:100%;max-width:250px}
+.geom-svg{display:block;width:100%;height:auto}
 .question.in{animation:slidein .22s ease-out}
 @keyframes slidein{from{opacity:0;transform:translateX(26px) rotate(1.5deg)}to{opacity:1;transform:none}}
 .question.good{animation:pop .3s ease-out}
@@ -195,6 +197,8 @@ body::before{
 
 /* Multiple choice: one tap answers, so the keys are as big as the card above them. */
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:11px}
+.choices.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choices.stack{grid-template-columns:1fr}
 .choice{
   font-family:'DM Mono',monospace;font-size:clamp(26px,8vw,34px);font-weight:500;letter-spacing:1px;
   color:var(--cream);background:linear-gradient(180deg,#4A2A85,#341C66);
@@ -202,6 +206,11 @@ body::before{
   min-height:96px;padding:18px 10px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.42);
   transition:transform .07s, box-shadow .07s;
 }
+.choice.text{
+  font-family:'Fredoka',sans-serif;font-size:clamp(15px,4.3vw,19px);font-weight:600;
+  letter-spacing:.01em;line-height:1.2;min-height:66px;padding:14px 12px;
+}
+.choices.stack .choice.text{min-height:54px;padding:12px 14px;text-align:left}
 .choice:active{transform:translateY(5px);box-shadow:0 0 0 rgba(0,0,0,.42)}
 .choice.picked{background:linear-gradient(180deg,#4BF0C2,var(--mint));color:#0A2E24;border-color:var(--mint)}
 .choice.missed{background:linear-gradient(180deg,#FF6BA6,var(--pink));color:#2B0A16;border-color:var(--pink)}
@@ -292,6 +301,8 @@ body::before{
   .q-text.xlong{font-size:27px}
   .answer{height:70px;font-size:38px}
   .choice{font-size:44px;min-height:132px}
+  .choice.text{font-size:21px;min-height:78px;padding:16px 14px}
+  .q-fig{max-width:300px}
   .hud-val{font-size:32px}
   .chip{font-size:17px;padding:15px 13px}
   .ages .chip{font-size:20px;padding:17px 0}
