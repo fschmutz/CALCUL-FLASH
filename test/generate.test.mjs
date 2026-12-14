@@ -345,7 +345,7 @@ test('the larger decimal is not always the same button', () => {
 test('typed questions carry no choices', () => {
   let typed = 0;
   for (const fam of FAMILIES) {
-    if (fam === 'div' || fam === 'geom') continue;
+    if (fam === 'div' || fam === 'geom' || fam === 'prop6') continue;
     for (const level of LEVELS) {
       for (const age of [8, 11, 14]) {
         for (const lang of ['fr', 'en']) {

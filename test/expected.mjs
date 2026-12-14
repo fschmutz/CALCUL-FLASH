@@ -204,6 +204,12 @@ export function expectedFromText(t) {
   if ((m = s.match(/^[A-Z] (?:et|and) [A-Z] (?:sur le cercle|on circle) \(centre [A-Z]\)\. [A-Z]{2} = ([\d,]+) cm\. [A-Z]{2} = \? cm$/))) {
     return num(m[1]);
   }
+  if ((m = s.match(/^(\d+) \S+ (?:coûtent|cost) ([\d,]+) €\. (?:Prix de|Cost of) (\d+) \S+ \(€\)\s*\?$/))) {
+    return Math.round((num(m[2]) / +m[1]) * +m[3] * 1e6) / 1e6;
+  }
+  if ((m = s.match(/^x ← (\d+)\. (?:Répéter|Repeat) (\d+) (?:fois :|times:) x ← x \+ (\d+)\. (?:Valeur de x \?|Final x\?)$/))) {
+    return +m[1] + (+m[2]) * (+m[3]);
+  }
   if (/^\d+(?: [+\u2212] \d+){2,}$/.test(s)) {
     const tokens = s.split(' ');
     let acc = +tokens[0];

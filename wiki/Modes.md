@@ -173,3 +173,35 @@ Four sections with CSP-safe inline SVG diagrams and standard French geometry cod
 - **II. Polygones & Quadrilatères** (`6e-dec2026:geom-polygon`): names for 3–6 sides (*triangle*, *quadrilatère*, *pentagone*, *hexagone*), *côtés opposés*, *côtés consécutifs*, *diagonales*, and the contour naming order trap (`TOUR` vs crossed `TROU`).
 - **III. Triangles** (`6e-dec2026:geom-triangle`): compass construction step order for 3 known sides, plus the 5 special triangles (*quelconque*, *équilatéral*, *isocèle* with *sommet principal* / *base principale*, *rectangle*, *rectangle isocèle*).
 - **IV. Quadrilatères particuliers** (`6e-dec2026:geom-quad`): *quelconque*, *losange*, *rectangle*, *carré* (both visual coded SVGs and property definitions).
+
+## `prop6` — Proportionnalité, Probabilités, Angles & Algo (6ème, BO n° 16 du 17 avril 2025)
+
+Completes the 6e Cycle 3 programme: proportionality (`k×`, règle de trois, percentages 10/20/25/50/75 %, durations), simple probabilities (`p = k/n` & impossible/certain), angle classification (`aigu / droit / obtus / plat`, inline SVG), axial symmetry, perpendicular bisector (*médiatrice*), and simple sequence algorithms.
+
+## 5ème (Cycle 4 — BO n° 10 du 5 mars 2026, nouveau programme rentrée 2026–2027)
+
+- **`rel5`** — Relatifs & priorités: comparing & adding/subtracting signed integers, distances on a number line, operator precedence (×/÷ before +/−, parentheses).
+- **`frac5`** — Fractions & arithmétique: simplifying & adding/subtracting fractions (multiple denominators), proportions, prime numbers ≤ 30, prime decomposition.
+- **`lit5`** — Calcul littéral: writing expressions (`3 × x → 3x`), substituting values, reducing `ax + bx`, testing equalities.
+- **`ogd5`** — Données, proportionnalité & probas: map scales (`1/k`), percentage ratios, arithmetic mean, simple probabilities.
+- **`geom5`** — Angles, triangles, parallélogrammes & solides: `180°` angle sum (inline SVG), triangle inequality, central symmetry, parallelograms (inline SVG), triangle/parallelogram/disk areas, prism & cylinder volumes.
+- **`algo5`** — Algorithmes: variable trace, `si … alors … sinon` conditionals, Scratch-style loops.
+
+## 4ème (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
+
+- **`rel4`** — Relatifs, fractions & puissances: signed ×/÷, fraction addition/multiplication/division/inverses, powers of 10 (`10^a × 10^b`, `(10^a)^b`) and scientific notation.
+- **`lit4`** — Calcul littéral & équations: simple & double distributivity, factorisation, solving `ax + b = c` and `ax + b = cx + d`.
+- **`ogd4`** — Grandeurs, statistiques & probas: `v = d/t`, `km/h ↔ m/s`, median of odd/even series, two-step probabilities.
+- **`pyth4`** — Pythagore & cosinus: direct Pythagoras (hypotenuse & leg, inline SVG), converse / contrapositive, cosine in a right triangle (`cos = adjacent / hypoténuse`, inline SVG).
+- **`geom4`** — Transformations & solides: translations, rotations, scale factors (`k`, `k²`), pyramid & cone volumes.
+- **`algo4`** — Algorithmes & boucles: accumulator loops (`répéter n fois`), conditional branching.
+
+## 3ème (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
+
+- **`arith3`** — Arithmétique, racines & puissances: prime factorisation, GCD & irreducible fractions, square roots (`√n`, `√(a²b)`, `√a × √b`), integer exponents.
+- **`lit3`** — Identités, équations & inéquations: `a² − b² = (a − b)(a + b)`, zero-product equations `(ax + b)(cx + d) = 0`, `x² = a`, linear inequalities (including sign flip when dividing by a negative).
+- **`fonc3`** — Fonctions, % & statistiques: images & antecedents, linear (`f(x) = ax`) & affine (`f(x) = ax + b`) functions, percentage multipliers (`×(1 ± t/100)`), range (*étendue*), two-stage probabilities.
+- **`thal3`** — Thalès & trigonométrie: classic & butterfly (*papillon*) Thalès configurations (inline SVG), converse, `sin / cos / tan` in right triangles (inline SVG).
+- **`geom3`** — Homothéties, sphères & repérage: homothety ratios (`k`, `k²`, `|k|³`), sphere area & ball volume, plane sections, latitude/longitude coordinates.
+- **`algo3`** — Programmes de calcul: multi-step calculation programs and algebraic translation.
+

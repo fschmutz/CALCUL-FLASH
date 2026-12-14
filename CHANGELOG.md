@@ -1,14 +1,13 @@
 # Changelog
 
-## 2026.12.13.1
+## 2026.12.14.1
 
-Three new French 6ème maths chapters join the cabinet, tagged with their syllabus source (`6e-dec2026:*`):
+Calcul Flash now covers the **entire French collège mathematics programme (6e → 3e)** with a persistent level picker (`6e / 5e / 4e / 3e`, default `6e`), per-level mode lists, per-level `mix`, step-by-step French explanations in the recap, and an authoritative `SOURCES` registry (`js/sources.js`) mapping every single emitted item to its official 2026–2027 Bulletin officiel reference:
 
-- **`addsub` chains**: 3–4 term addition/subtraction chains without parentheses for age ≥ 10 (tier 2+), drilling strict left-to-right evaluation (`15 − 2 − 10 + 1 = 4`).
-- **`div` mode (Division)**: vocabulary (*multiple*, *diviseur*, *divisible par*), divisibility criteria for 2, 3, 4, 5, 9 and 10, and Euclidean division (`a = b × q + r` with `r < b`: quotient, remainder, short word problems, encadrement by consecutive multiples, vocabulary identification, and the `r ≥ b` validity trap).
-- **`geom` mode (Géométrie)**: circles & disks (vocab, distance vs segment, `d = 2r` / `r = d / 2`, equidistance & converse, disk vs circle), polygons & quadrilaterals (names 3–6, sides & diagonals, contour naming order trap), triangles (compass construction order, 5 special triangles with coded inline SVGs), and 4 special quadrilaterals with coded inline SVGs.
-
-The `choices` contract now supports both numeric and text options, `geom` renders CSP-safe inline SVG diagrams inside the question card, and `mix` draws from all 9 families.
+- **6e (Cycle 3 — BO n° 16 du 17 avril 2025, MENE2504620A + cahier déc. 2026)**: adds `addsub` left-to-right chains, `div` (vocabulaire, critères 2/3/4/5/9/10, division euclidienne), `geom` (cercles/disques, polygones, triangles & quadrilatères particuliers avec SVG codés), and `prop6` (proportionnalité, probabilités, angles/symétrie/médiatrice, pensée informatique).
+- **5e (Cycle 4 — BO n° 10 du 5 mars 2026, MENE2602912A, nouveau programme rentrée 2026–2027)**: `rel5` (relatifs & priorités), `frac5` (rationnels & nombres premiers ≤ 30), `lit5` (calcul littéral), `ogd5` (échelles, %, moyenne, probas), `geom5` (180°, inégalité triangulaire, symétrie centrale, parallélogrammes, aires/volumes), `algo5` (variables, si… alors… sinon).
+- **4e (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)**: `rel4` (×/÷ relatifs, fractions, puissances de 10 & écriture scientifique), `lit4` (développement, factorisation, équations du 1er degré), `ogd4` (vitesse `v = d/t`, km/h ↔ m/s, médiane, probas), `pyth4` (Pythagore, réciproque, cosinus avec SVG codés), `geom4` (translations, rotations, agrandissement, pyramides), `algo4` (accumulateurs & boucles).
+- **3e (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)**: `arith3` (facteurs premiers, PGCD, racines carrées, puissances), `lit3` (`a² − b²`, équation produit nul, `x² = a`, inéquations), `fonc3` (images/antécédents, fonctions linéaires & affines, coefficients multiplicateurs ±t %, étendue, probas à 2 épreuves), `thal3` (Thalès classique & papillon, réciproque, trigonométrie sin/cos/tan avec SVG codés), `geom3` (homothéties `k / k² / |k|³`, sphère/boule, sections, repérage terrestre), `algo3` (programmes de calcul).
 
 ## 2026.09.24.1
 
