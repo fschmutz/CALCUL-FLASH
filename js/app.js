@@ -1,14 +1,16 @@
 import { APP_VERSION } from './version.js';
 import { STR } from './i18n.js';
-import { generateQuestion, fr } from './generate.js';
+import { generateQuestion, fr, GRADE_MODES } from './generate.js';
 import { createFX } from './fx.js';
 
 const $ = (id) => document.getElementById(id);
 const LS_LANG = 'calcul-flash-lang';
 const LS_PLAYER = 'calcul-flash-player';
 const LS_RECORDS = 'calcul-flash-records';
+const LS_GRADE = 'calcul-flash-grade';
 
 let lang = 'fr';
+let grade = '6e';
 let mode = 'tables', duration = 60, diff = 'moyen';
 let player = { name: 'Paloma', age: 11 };
 let records = {};
@@ -50,6 +52,13 @@ function loadPersisted() {
       if (age >= 8 && age <= 14) player.age = age;
     }
   } catch { /* keep defaults */ }
+  try {
+    const g = localStorage.getItem(LS_GRADE);
+    if (g && GRADE_MODES[g]) grade = g;
+  } catch { /* keep default 6e */ }
+  if (!GRADE_MODES[grade].includes(mode) && mode !== 'mix') {
+    mode = GRADE_MODES[grade][0];
+  }
 }
 
 function savePlayer() {
@@ -63,6 +72,31 @@ function saveRecords() {
 function saveLang() {
   try { localStorage.setItem(LS_LANG, lang); }
   catch { /* quota */ }
+}
+function saveGrade() {
+  try { localStorage.setItem(LS_GRADE, grade); }
+  catch { /* quota */ }
+}
+
+function renderModes() {
+  const T = S();
+  const box = $('modes');
+  box.replaceChildren();
+  const list = [...GRADE_MODES[grade], 'mix'];
+  if (!list.includes(mode)) mode = list[0];
+  list.forEach((k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (k === 'mix' ? ' wide' : '');
+    b.dataset.mode = k;
+    b.setAttribute('aria-pressed', String(k === mode));
+    const sp = document.createElement('span');
+    sp.textContent = k === 'mix' ? `${T.fam.mix} (${grade})` : (T.fam[k] || k);
+    const sm = document.createElement('small');
+    sm.textContent = T.modeHint[k] || '';
+    b.append(sp, sm);
+    box.appendChild(b);
+  });
 }
 
 function applyI18n() {
@@ -87,18 +121,15 @@ function applyI18n() {
   $('ageEyebrow').textContent = T.ageEyebrow;
   $('ageHint').textContent = T.ageHint[player.age] || T.ageHintFallback;
   $('toSetup').textContent = T.go;
+  $('gradeEyebrow').textContent = T.gradeEyebrow;
+  $('grades').setAttribute('aria-label', T.gradeGroup);
+  [...$('grades').children].forEach((c) => {
+    c.setAttribute('aria-pressed', String(c.dataset.grade === grade));
+  });
   $('setup1').textContent = T.setup1;
   $('diffEyebrow').textContent = T.setup2(player.age);
   $('setup3').textContent = T.setup3;
-  const modes = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'malin', 'mix'];
-  const ids = {
-    tables: 'mTables', addsub: 'mAddsub', comp: 'mComp', deci: 'mDeci', frac: 'mFrac',
-    mes: 'mMes', div: 'mDiv', geom: 'mGeom', malin: 'mMalin', mix: 'mMix'
-  };
-  modes.forEach((k) => {
-    $(ids[k]).textContent = T.fam[k];
-    $(ids[k] + 'H').textContent = T.modeHint[k];
-  });
+  renderModes();
   $('dFacile').textContent = T.diff.facile;
   $('dFacileH').textContent = T.diffHint.facile;
   $('dMoyen').textContent = T.diff.moyen;
@@ -215,7 +246,7 @@ function paintAnswer(bad) {
 function drawQ() {
   let q, key, tries = 0;
   do {
-    q = generateQuestion(Sstate.level, { mode, diff, age: player.age, lang });
+    q = generateQuestion(Sstate.level, { mode, grade, diff, age: player.age, lang });
     key = q.svg ? q.t + '|' + q.a : q.t;
     tries++;
   } while (tries < 40 && Sstate.recent.indexOf(key) !== -1);
@@ -332,7 +363,7 @@ function resolve(given, givenLabel) {
     setTimeout(nextQ, 150);
   } else {
     Sstate.streak = 0; Sstate.left = Math.max(0, Sstate.left - D().penalty);
-    Sstate.log.push({ t: Sstate.q.t, a: answerString(), ok: false, given: givenLabel, s: secs, fam: Sstate.q.fam, famKey: Sstate.q.famKey, tag: Sstate.q.tag });
+    Sstate.log.push({ t: Sstate.q.t, a: answerString(), ok: false, given: givenLabel, s: secs, fam: Sstate.q.fam, famKey: Sstate.q.famKey, tag: Sstate.q.tag, exp: Sstate.q.exp });
     sBad();
     c.classList.remove('in'); void c.offsetWidth; c.classList.add('bad');
     Sstate.typed = '';
@@ -422,6 +453,7 @@ function finish() {
   const tags = $('chalTags'); tags.replaceChildren();
   const famLabel = T.fam[mode] || mode;
   const badges = [
+    [grade, true],
     [famLabel, true],
     [D().name, true],
     [T.years(player.age), false],
@@ -482,12 +514,19 @@ function finish() {
   const list = $('recapList'); list.replaceChildren();
   wrong.slice(0, 6).forEach((l) => {
     const li = document.createElement('li');
+    if (l.exp) li.classList.add('with-exp');
     const span = document.createElement('span');
     span.append(document.createTextNode(l.t + ' = '));
     const b = document.createElement('b'); b.textContent = l.a;
     const s = document.createElement('s'); s.textContent = l.given;
     span.append(b, document.createTextNode(' '), s);
     li.append(span);
+    if (l.exp) {
+      const ex = document.createElement('small');
+      ex.className = 'recap-exp';
+      ex.textContent = l.exp;
+      li.append(ex);
+    }
     list.appendChild(li);
   });
   slow.forEach((l) => {
@@ -530,6 +569,16 @@ $('changePlayer').addEventListener('click', () => {
   $('setup').classList.add('hide'); $('who').classList.remove('hide');
 });
 
+$('grades').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const next = b.dataset.grade;
+  if (!GRADE_MODES[next]) return;
+  grade = next;
+  saveGrade();
+  [...$('grades').children].forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.grade === grade)));
+  if (mode !== 'mix') mode = GRADE_MODES[grade][0];
+  renderModes();
+});
 $('modes').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
   [...$('modes').children].forEach((c) => c.setAttribute('aria-pressed', 'false'));

@@ -112,6 +112,8 @@ body::before{
 .chip.wide{grid-column:1 / -1}
 .row-3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .row-3 .chip{text-align:center;font-size:14px}
+.row-4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.row-4 .chip{text-align:center;font-family:'DM Mono',monospace;font-size:16px;padding:12px 4px}
 
 .play-btn{
   width:100%;margin-top:16px;font-family:'Bungee',sans-serif;font-size:22px;letter-spacing:1px;
@@ -244,6 +246,8 @@ body::before{
 .recap li b{color:var(--mint)}
 .recap li s{color:var(--pink);text-decoration-thickness:2px;margin-left:8px;font-size:13px}
 .recap li em{color:var(--sun);font-style:normal;font-size:12.5px;font-family:'Fredoka',sans-serif}
+.recap li.with-exp{flex-direction:column;align-items:flex-start;gap:4px}
+.recap-exp{display:block;font-family:'Fredoka',sans-serif;font-size:12.5px;color:var(--dim);line-height:1.35}
 .praise{text-align:center;font-size:15px;color:var(--cream);margin:0 0 14px;line-height:1.45}
 .ghost{
   width:100%;margin-top:9px;font-family:'Fredoka',sans-serif;font-weight:600;font-size:15px;color:var(--cream);
