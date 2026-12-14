@@ -10,6 +10,10 @@ import {
   svgTriangle,
   svgSpecialQuad
 } from './geom-svg.js';
+import { SOURCES, GRADE_MODES, GRADES, BO_REFS } from './sources.js';
+import { COLLEGE_FAMILY_FNS } from './college-gen.js';
+
+export { SOURCES, GRADE_MODES, GRADES, BO_REFS };
 
 /** Authoritative French 6ème syllabus source tags (Paloma's Dec 2026 notebook). */
 export const SYLLABUS_SOURCES = Object.freeze([
@@ -37,7 +41,7 @@ export function pick(arr, rnd = Math.random) {
   return arr[Math.floor(rnd() * arr.length)];
 }
 
-export const FAM_KEYS = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'malin', 'mix'];
+export const FAM_KEYS = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'prop6', 'malin', 'mix'];
 
 export const FAM = {
   tables: 'Tables ×',
@@ -48,7 +52,26 @@ export const FAM = {
   mes: 'Mesures',
   div: 'Division',
   geom: 'Géométrie',
+  prop6: 'Prop., Probas & Algo',
   malin: 'Calcul malin',
+  rel5: 'Nombres relatifs',
+  frac5: 'Fractions & Premiers',
+  lit5: 'Calcul littéral',
+  ogd5: 'Prop., Stats & Probas',
+  geom5: 'Angles, Symétrie & Solides',
+  algo5: 'Pensée informatique',
+  rel4: 'Relatifs, Fractions & Puiss.',
+  lit4: 'Littéral & Équations',
+  ogd4: 'Vitesses, Stats & Probas',
+  pyth4: 'Pythagore & Cosinus',
+  geom4: 'Transf. & Solides',
+  algo4: 'Algorithmique',
+  arith3: 'Arithmétique & Racines',
+  lit3: 'Identités & Inéquations',
+  fonc3: 'Fonctions, Stats & Probas',
+  thal3: 'Thalès & Trigonométrie',
+  geom3: 'Homothéties & Sphère',
+  algo3: 'Programmes & Algo',
   mix: 'Mélange total'
 };
 
@@ -2060,33 +2083,60 @@ const FAMILY_FNS = {
   mes: gMes,
   div: gDiv,
   geom: gGeom,
-  malin: gMalin
+  malin: gMalin,
+  ...COLLEGE_FAMILY_FNS
 };
 
-const MIX_BAG = ['tables', 'tables', 'addsub', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'malin', 'malin'];
+const MIX_BAG = ['tables', 'tables', 'addsub', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'prop6', 'malin', 'malin'];
+
+function inferLegacySource(famKey, q) {
+  if (q.source) return q.source;
+  if (famKey === 'tables') return '6e-bo2025:tables';
+  if (famKey === 'addsub') return '6e-bo2025:addsub';
+  if (famKey === 'comp') return '6e-bo2025:comp';
+  if (famKey === 'frac') return '6e-bo2025:frac';
+  if (famKey === 'malin') return '6e-bo2025:malin';
+  if (famKey === 'deci') {
+    const pv = /chiffre des|nombre (?:de |d')|Écris :|Write:|Le plus grand|Which is larger|Arrondi|Troncature|Round |Truncate |= \? \/ (?:10|100|1000|10000)$/.test(q.t);
+    return pv ? '6e-bo2025:deci-pv' : '6e-bo2025:deci-ops';
+  }
+  if (famKey === 'mes') {
+    if (/^(?:Aire|Périmètre|Area|Perimeter)/.test(q.t)) return '6e-bo2025:mes-geo';
+    if (/= \? (?:min|h|s)$/.test(q.t)) return '6e-bo2025:mes-time';
+    return '6e-bo2025:mes-units';
+  }
+  return '6e-bo2025:tables';
+}
 
 /**
  * @param {number} level 1–6
- * @param {{mode?:string,diff?:string,age?:number,lang?:string,random?:()=>number}} [ctx]
- * @returns {{t:string,a:number|string,tag:string,fam:string,famKey:string,
- *            choices?:{v:number|string,label:string}[],svg?:string,source?:string}}
- *   `choices` is present only when the question is a pick among options already on screen;
- *   exactly one choice carries `v === a`. Everything else is typed on the numeric pad.
+ * @param {{mode?:string,grade?:string,diff?:string,age?:number,lang?:string,random?:()=>number}} [ctx]
+ * @returns {{t:string,a:number|string,tag:string,fam:string,famKey:string,grade:string,
+ *            source:string,exp?:string,choices?:{v:number|string,label:string}[],svg?:string}}
  */
 export function generateQuestion(level, ctx = {}) {
   const rnd = ctx.random || Math.random;
-  const mode = ctx.mode || 'tables';
+  const grade = GRADE_MODES[ctx.grade] ? ctx.grade : '6e';
+  const mode = ctx.mode || GRADE_MODES[grade][0];
   const inner = {
     rnd,
     mode,
+    grade,
     diff: ctx.diff || 'moyen',
     age: ctx.age == null ? 11 : ctx.age,
     lang: ctx.lang || 'fr'
   };
-  const famKey = mode === 'mix' ? pick(MIX_BAG, rnd) : mode;
+  let famKey;
+  if (mode === 'mix') {
+    famKey = grade === '6e' ? pick(MIX_BAG, rnd) : pick(GRADE_MODES[grade], rnd);
+  } else {
+    famKey = mode;
+  }
   const fn = FAMILY_FNS[famKey] || gDeci;
   const q = fn(level, inner);
   q.famKey = famKey;
   q.fam = FAM[famKey];
+  q.source = inferLegacySource(famKey, q);
+  q.grade = SOURCES[q.source] ? SOURCES[q.source].level : grade;
   return q;
 }
