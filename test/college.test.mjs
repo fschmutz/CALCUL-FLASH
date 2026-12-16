@@ -177,3 +177,20 @@ test('3e homothety: new area / volume is exact (k² and |k|³), never rounded', 
     assert.ok(Math.abs(want - q.a) < 1e-9, `${q.t} -> ${q.a}, want ${want}`);
   }
 });
+/** Value of '3/4', '7' or '−2'; null for anything else. */
+function fracValue(s) {
+  const m = /^(-?\d+)(?:\/(\d+))?$/.exec(String(s).replace('−', '-'));
+  return m ? +m[1] / (m[2] ? +m[2] : 1) : null;
+}
+
+test('fraction answers: exactly one choice has the value of the answer, and no "n/1"', () => {
+  for (const [grade, mode] of [['5e', 'frac5'], ['4e', 'rel4']]) {
+    for (const q of sample(grade, mode)) {
+      if (!q.choices || fracValue(q.a) === null) continue;
+      assert.ok(!/\/1$/.test(q.a), `answer written over 1: ${q.t} -> ${q.a}`);
+      const want = fracValue(q.a);
+      const same = q.choices.filter((c) => fracValue(c.label) !== null && Math.abs(fracValue(c.label) - want) < 1e-12);
+      assert.equal(same.length, 1, `several right choices: ${q.t} -> ${q.choices.map((c) => c.label).join(' / ')}`);
+    }
+  }
+});
