@@ -1,5 +1,32 @@
 /** Question generators. Browser + Node (node --test). No DOM. */
 
+import {
+  svgCircleVocab,
+  svgCircleMeasure,
+  svgDiskPoint,
+  svgCircleEquidistant,
+  svgPolygonBySides,
+  svgQuadContour,
+  svgTriangle,
+  svgSpecialQuad
+} from './geom-svg.js';
+import { SOURCES, GRADE_MODES, GRADES, BO_REFS } from './sources.js';
+import { COLLEGE_FAMILY_FNS } from './college-gen.js';
+
+export { SOURCES, GRADE_MODES, GRADES, BO_REFS };
+
+/** Authoritative French 6ème syllabus source tags (Paloma's Dec 2026 notebook). */
+export const SYLLABUS_SOURCES = Object.freeze([
+  '6e-dec2026:addsub-chain',
+  '6e-dec2026:div-vocab',
+  '6e-dec2026:div-criteria',
+  '6e-dec2026:div-euclid',
+  '6e-dec2026:geom-circle',
+  '6e-dec2026:geom-polygon',
+  '6e-dec2026:geom-triangle',
+  '6e-dec2026:geom-quad'
+]);
+
 /** French writing of a number. Rounds off float noise, keeps up to 4 useful decimals. */
 export function fr(n) {
   const r = Math.round(n * 1e6) / 1e6;
@@ -14,7 +41,7 @@ export function pick(arr, rnd = Math.random) {
   return arr[Math.floor(rnd() * arr.length)];
 }
 
-export const FAM_KEYS = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'malin', 'mix'];
+export const FAM_KEYS = ['tables', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'prop6', 'malin', 'mix'];
 
 export const FAM = {
   tables: 'Tables ×',
@@ -23,7 +50,28 @@ export const FAM = {
   deci: 'Décimaux',
   frac: 'Fractions & %',
   mes: 'Mesures',
+  div: 'Division',
+  geom: 'Géométrie',
+  prop6: 'Prop., Probas & Algo',
   malin: 'Calcul malin',
+  rel5: 'Nombres relatifs',
+  frac5: 'Fractions & Premiers',
+  lit5: 'Calcul littéral',
+  ogd5: 'Prop., Stats & Probas',
+  geom5: 'Angles, Symétrie & Solides',
+  algo5: 'Pensée informatique',
+  rel4: 'Relatifs, Fractions & Puiss.',
+  lit4: 'Littéral & Équations',
+  ogd4: 'Vitesses, Stats & Probas',
+  pyth4: 'Pythagore & Cosinus',
+  geom4: 'Transf. & Solides',
+  algo4: 'Algorithmique',
+  arith3: 'Arithmétique & Racines',
+  lit3: 'Identités & Inéquations',
+  fonc3: 'Fonctions, Stats & Probas',
+  thal3: 'Thalès & Trigonométrie',
+  geom3: 'Homothéties & Sphère',
+  algo3: 'Programmes & Algo',
   mix: 'Mélange total'
 };
 
@@ -113,7 +161,139 @@ const COPY = {
     minSecTag: 'Minutes et secondes',
     hourTag: 'Heures et minutes',
     addDurTag: 'Additionner des durées',
-    clockGapTag: 'Entre deux heures'
+    clockGapTag: 'Entre deux heures',
+    chainTag: 'De gauche à droite',
+    yes: 'Oui',
+    no: 'Non',
+    divVocabTag: 'Vocabulaire',
+    divCritTag: 'Critères de divisibilité',
+    divEuclidTag: 'Division euclidienne',
+    divEncadTag: 'Encadrement',
+    divMultBlank: (a, b, c) => `${a} = ${b} × ${c} : ${a} est un … de ${b}`,
+    divDivBlank: (a, b, c) => `${a} = ${b} × ${c} : ${b} est un … de ${a}`,
+    divDivisBlank: (a, b, c) => `${a} = ${b} × ${c} : ${a} est … par ${c}`,
+    divStmtMult: (a, b, c, x, y) => `${a} = ${b} × ${c} : ${x} est un multiple de ${y} ?`,
+    divStmtDiv: (a, b, c, x, y) => `${a} = ${b} × ${c} : ${x} est un diviseur de ${y} ?`,
+    divStmtDivis: (a, b, c, x, y) => `${a} = ${b} × ${c} : ${x} est divisible par ${y} ?`,
+    divWords: { multiple: 'multiple', diviseur: 'diviseur', divisible: 'divisible', quotient: 'quotient', reste: 'reste', dividende: 'dividende' },
+    divCritYN: (n, k) => `${n} est-il divisible par ${k} ?`,
+    divCritWhich: (k) => `Lequel est divisible par ${k} ?`,
+    divCritBy: (n) => `${n} est divisible par…`,
+    divEuclidQ: (a, b) => `Division euclidienne de ${a} par ${b} : quotient ?`,
+    divEuclidR: (a, b) => `Division euclidienne de ${a} par ${b} : reste ?`,
+    divEncad: (a, b) => `${b} × ? ≤ ${a} < ${b} × (? + 1)`,
+    divWordQ: [
+      (a, b) => `${a} fleurs en bouquets de ${b} : combien de bouquets ?`,
+      (a, b) => `${a} billes en boîtes de ${b} : boîtes pleines ?`,
+      (a, b) => `${a} élèves en équipes de ${b} : équipes complètes ?`,
+      (a, b) => `${a} gâteaux en paquets de ${b} : paquets complets ?`
+    ],
+    divWordR: [
+      (a, b) => `${a} fleurs en bouquets de ${b} : fleurs restantes ?`,
+      (a, b) => `${a} billes en boîtes de ${b} : billes restantes ?`,
+      (a, b) => `${a} élèves en équipes de ${b} : élèves restants ?`,
+      (a, b) => `${a} gâteaux en paquets de ${b} : gâteaux restants ?`
+    ],
+    divIdRole: (a, b, q, r, role) => `Par ${b} : ${a} = ${b} × ${q} + ${r}. Quel est le ${role} ?`,
+    divIdVal: (a, b, q, r, v) => `Par ${b} : ${a} = ${b} × ${q} + ${r}. ${v} est le…`,
+    divValid: (a, b, q, r) => `${a} = ${b} × ${q} + ${r} : division euclidienne par ${b} ?`,
+    geomCircleTag: 'Cercle & Disque',
+    geomPolyTag: 'Polygones',
+    geomTriTag: 'Triangles',
+    geomQuadTag: 'Quadrilatères',
+    geomFigIs: (seg) => `Sur la figure, ${seg} est…`,
+    geomFigArc: (b, c) => `La portion colorée entre ${b} et ${c} est…`,
+    geomCircleOpts: {
+      rayon: 'un rayon',
+      diametre: 'un diamètre',
+      corde: 'une corde',
+      arc: 'un arc de cercle'
+    },
+    geomDistVsSeg: {
+      leR: 'Dans un cercle, « le rayon » désigne…',
+      unR: 'Dans un cercle, « un rayon » désigne…',
+      leD: 'Dans un cercle, « le diamètre » désigne…',
+      unD: 'Dans un cercle, « un diamètre » désigne…',
+      dist: 'une distance (un nombre)',
+      seg: 'un segment'
+    },
+    geomRadiusToDiam: (r) => `Cercle de rayon ${r} cm : diamètre (cm) ?`,
+    geomDiamToRadius: (d) => `Cercle de diamètre ${d} cm : rayon (cm) ?`,
+    geomCentrePrompt: "Le centre d'un cercle est toujours…",
+    geomCentreOpts: {
+      ok: 'le milieu de chaque diamètre',
+      d1: 'un point du cercle',
+      d2: "le milieu d'une corde",
+      d3: "à l'extérieur du disque"
+    },
+    geomEquiDirect: (p1, p2, f, r) => `${p1} et ${p2} sur le cercle (centre ${f}). ${f}${p1} = ${r} cm. ${f}${p2} = ? cm`,
+    geomEquiConverse: (i, h, g, r) => `${i}${g} = ${h}${g} = ${r} cm. ${i} et ${h} sont sur un cercle de centre…`,
+    geomMidOf: (i, h) => `le milieu de [${i}${h}]`,
+    geomDiskPrompt: (r, om) => `Cercle (centre O, rayon ${r} cm), OM = ${om} cm. M appartient…`,
+    geomDiskOpts: {
+      in: 'au disque, pas au cercle',
+      on: 'au cercle et au disque',
+      out: 'ni au cercle, ni au disque'
+    },
+    geomPolyFigPrompt: "Comment s'appelle ce polygone ?",
+    geomPolyCountPrompt: (n) => `Un polygone à ${n} côtés est un…`,
+    geomPolyNames: { 3: 'triangle', 4: 'quadrilatère', 5: 'pentagone', 6: 'hexagone' },
+    geomQuadPairPrompt: (s1, s2) => `Sur la figure, ${s1} et ${s2} sont des…`,
+    geomQuadDiagPrompt: (s1) => `Sur la figure, ${s1} est…`,
+    geomQuadVocab: {
+      opp: 'côtés opposés',
+      cons: 'côtés consécutifs',
+      diag: 'une diagonale',
+      diags: 'diagonales',
+      side: 'un côté',
+      vertex: 'un sommet',
+      radius: 'un rayon'
+    },
+    geomContourPick: 'Quel nom suit le contour de ce quadrilatère ?',
+    geomContourYN: (name) => `Peut-on nommer ce quadrilatère ${name} ?`,
+    geomTriStep1: 'Pour tracer un triangle (3 côtés connus), on commence par…',
+    geomTriStep1Opts: {
+      ok: 'un croquis à main levée',
+      d1: 'deux arcs au compas',
+      d2: 'tracer un carré',
+      d3: 'tracer une diagonale'
+    },
+    geomTriStep2: "Après le 1er segment d'un triangle (3 côtés), on trace…",
+    geomTriStep2Opts: {
+      ok: 'deux arcs de cercle au compas',
+      d1: 'une diagonale',
+      d2: 'un cercle complet',
+      d3: 'deux côtés parallèles'
+    },
+    geomTriOrderPrompt: 'Ordre pour construire un triangle (3 côtés connus) :',
+    geomTriOrderOpts: {
+      ok: 'Croquis → segment → 2 arcs → relier',
+      d1: '2 arcs → segment → croquis → relier',
+      d2: 'Relier → croquis → segment → 2 arcs',
+      d3: 'Segment → relier → 2 arcs → croquis'
+    },
+    geomTriNaturePrompt: 'Quelle est la nature de ce triangle ?',
+    geomTriNames: {
+      quelconque: 'Quelconque',
+      equilateral: 'Équilatéral',
+      isocele: 'Isocèle',
+      rectangle: 'Rectangle',
+      rectangle_isocele: 'Rectangle isocèle'
+    },
+    geomIsoApex: 'Dans ce triangle isocèle, quel est le sommet principal ?',
+    geomIsoBase: 'Dans ce triangle isocèle, quelle est la base principale ?',
+    geomRightAt: 'Ce triangle est rectangle en…',
+    geomQuadNaturePrompt: 'Quelle est la nature de ce quadrilatère ?',
+    geomQuadNames: {
+      quelconque: 'Quelconque',
+      losange: 'Losange',
+      rectangle: 'Rectangle',
+      carre: 'Carré'
+    },
+    geomQuadDefSquare: 'Quadrilatère à 4 côtés égaux et 4 angles droits :',
+    geomQuadDefRhombus: 'Quadrilatère à 4 côtés égaux (sans angle droit) :',
+    geomQuadDefRect: 'Quadrilatère à 4 angles droits (côtés inégaux) :',
+    geomQuadSquareAlso: 'Un carré est à la fois un rectangle et un…'
   },
   en: {
     half: (n) => 'Half of ' + n,
@@ -200,7 +380,139 @@ const COPY = {
     minSecTag: 'Minutes and seconds',
     hourTag: 'Hours and minutes',
     addDurTag: 'Add durations',
-    clockGapTag: 'Between two clock times'
+    clockGapTag: 'Between two clock times',
+    chainTag: 'Left to right',
+    yes: 'Yes',
+    no: 'No',
+    divVocabTag: 'Vocabulary',
+    divCritTag: 'Divisibility rules',
+    divEuclidTag: 'Euclidean division',
+    divEncadTag: 'Bounding multiples',
+    divMultBlank: (a, b, c) => `${a} = ${b} × ${c}: ${a} is a … of ${b}`,
+    divDivBlank: (a, b, c) => `${a} = ${b} × ${c}: ${b} is a … of ${a}`,
+    divDivisBlank: (a, b, c) => `${a} = ${b} × ${c}: ${a} is … by ${c}`,
+    divStmtMult: (a, b, c, x, y) => `${a} = ${b} × ${c}: is ${x} a multiple of ${y}?`,
+    divStmtDiv: (a, b, c, x, y) => `${a} = ${b} × ${c}: is ${x} a divisor of ${y}?`,
+    divStmtDivis: (a, b, c, x, y) => `${a} = ${b} × ${c}: is ${x} divisible by ${y}?`,
+    divWords: { multiple: 'multiple', diviseur: 'divisor', divisible: 'divisible', quotient: 'quotient', reste: 'remainder', dividende: 'dividend' },
+    divCritYN: (n, k) => `Is ${n} divisible by ${k}?`,
+    divCritWhich: (k) => `Which number is divisible by ${k}?`,
+    divCritBy: (n) => `${n} is divisible by…`,
+    divEuclidQ: (a, b) => `Euclidean division of ${a} by ${b}: quotient?`,
+    divEuclidR: (a, b) => `Euclidean division of ${a} by ${b}: remainder?`,
+    divEncad: (a, b) => `${b} × ? ≤ ${a} < ${b} × (? + 1)`,
+    divWordQ: [
+      (a, b) => `${a} flowers in bunches of ${b}: how many bunches?`,
+      (a, b) => `${a} marbles in boxes of ${b}: full boxes?`,
+      (a, b) => `${a} students in teams of ${b}: full teams?`,
+      (a, b) => `${a} cakes in packs of ${b}: full packs?`
+    ],
+    divWordR: [
+      (a, b) => `${a} flowers in bunches of ${b}: flowers left over?`,
+      (a, b) => `${a} marbles in boxes of ${b}: marbles left over?`,
+      (a, b) => `${a} students in teams of ${b}: students left over?`,
+      (a, b) => `${a} cakes in packs of ${b}: cakes left over?`
+    ],
+    divIdRole: (a, b, q, r, role) => `By ${b}: ${a} = ${b} × ${q} + ${r}. Which is the ${role}?`,
+    divIdVal: (a, b, q, r, v) => `By ${b}: ${a} = ${b} × ${q} + ${r}. ${v} is the…`,
+    divValid: (a, b, q, r) => `${a} = ${b} × ${q} + ${r}: valid division by ${b}?`,
+    geomCircleTag: 'Circle & Disk',
+    geomPolyTag: 'Polygons',
+    geomTriTag: 'Triangles',
+    geomQuadTag: 'Quadrilaterals',
+    geomFigIs: (seg) => `In the figure, ${seg} is…`,
+    geomFigArc: (b, c) => `The highlighted curve from ${b} to ${c} is…`,
+    geomCircleOpts: {
+      rayon: 'a radius',
+      diametre: 'a diameter',
+      corde: 'a chord',
+      arc: 'an arc'
+    },
+    geomDistVsSeg: {
+      leR: 'In a circle, "the radius" (le rayon) means…',
+      unR: 'In a circle, "a radius" (un rayon) means…',
+      leD: 'In a circle, "the diameter" (le diamètre) means…',
+      unD: 'In a circle, "a diameter" (un diamètre) means…',
+      dist: 'a distance (a number)',
+      seg: 'a segment'
+    },
+    geomRadiusToDiam: (r) => `Circle of radius ${r} cm: diameter (cm)?`,
+    geomDiamToRadius: (d) => `Circle of diameter ${d} cm: radius (cm)?`,
+    geomCentrePrompt: 'The centre of a circle is always…',
+    geomCentreOpts: {
+      ok: 'the midpoint of every diameter',
+      d1: 'a point on the circle',
+      d2: 'the midpoint of any chord',
+      d3: 'outside the disk'
+    },
+    geomEquiDirect: (p1, p2, f, r) => `${p1} and ${p2} on circle (centre ${f}). ${f}${p1} = ${r} cm. ${f}${p2} = ? cm`,
+    geomEquiConverse: (i, h, g, r) => `${i}${g} = ${h}${g} = ${r} cm. ${i} and ${h} lie on a circle of centre…`,
+    geomMidOf: (i, h) => `midpoint of [${i}${h}]`,
+    geomDiskPrompt: (r, om) => `Circle (centre O, radius ${r} cm), OM = ${om} cm. M is…`,
+    geomDiskOpts: {
+      in: 'in the disk, not on the circle',
+      on: 'on the circle and in the disk',
+      out: 'outside both circle and disk'
+    },
+    geomPolyFigPrompt: 'What is this polygon called?',
+    geomPolyCountPrompt: (n) => `A polygon with ${n} sides is a…`,
+    geomPolyNames: { 3: 'triangle', 4: 'quadrilateral', 5: 'pentagon', 6: 'hexagon' },
+    geomQuadPairPrompt: (s1, s2) => `In the figure, ${s1} and ${s2} are…`,
+    geomQuadDiagPrompt: (s1) => `In the figure, ${s1} is…`,
+    geomQuadVocab: {
+      opp: 'opposite sides',
+      cons: 'consecutive sides',
+      diag: 'a diagonal',
+      diags: 'diagonals',
+      side: 'a side',
+      vertex: 'a vertex',
+      radius: 'a radius'
+    },
+    geomContourPick: 'Which name follows the outline of this quad?',
+    geomContourYN: (name) => `Can this quadrilateral be named ${name}?`,
+    geomTriStep1: 'To draw a triangle (3 known sides), start with…',
+    geomTriStep1Opts: {
+      ok: 'a freehand sketch',
+      d1: 'two compass arcs',
+      d2: 'drawing a square',
+      d3: 'drawing a diagonal'
+    },
+    geomTriStep2: 'After the 1st side of a triangle (3 sides), draw…',
+    geomTriStep2Opts: {
+      ok: 'two compass arcs',
+      d1: 'a diagonal',
+      d2: 'a full circle',
+      d3: 'two parallel sides'
+    },
+    geomTriOrderPrompt: 'Order to construct a triangle (3 known sides):',
+    geomTriOrderOpts: {
+      ok: 'Sketch → segment → 2 arcs → connect',
+      d1: '2 arcs → segment → sketch → connect',
+      d2: 'Connect → sketch → segment → 2 arcs',
+      d3: 'Segment → connect → 2 arcs → sketch'
+    },
+    geomTriNaturePrompt: 'What type of triangle is this?',
+    geomTriNames: {
+      quelconque: 'Scalene',
+      equilateral: 'Equilateral',
+      isocele: 'Isosceles',
+      rectangle: 'Right',
+      rectangle_isocele: 'Right isosceles'
+    },
+    geomIsoApex: 'In this isosceles triangle, what is the apex?',
+    geomIsoBase: 'In this isosceles triangle, what is the base?',
+    geomRightAt: 'This triangle has its right angle at…',
+    geomQuadNaturePrompt: 'What type of quadrilateral is this?',
+    geomQuadNames: {
+      quelconque: 'General',
+      losange: 'Rhombus',
+      rectangle: 'Rectangle',
+      carre: 'Square'
+    },
+    geomQuadDefSquare: 'Quad with 4 equal sides and 4 right angles:',
+    geomQuadDefRhombus: 'Quad with 4 equal sides (no right angle):',
+    geomQuadDefRect: 'Quad with 4 right angles (unequal sides):',
+    geomQuadSquareAlso: 'A square is both a rectangle and a…'
   }
 };
 
@@ -651,9 +963,102 @@ function gTables(level, ctx) {
   return { t: a + ' × ' + b, a: a * b, tag: C.tableOf(a) };
 }
 
+/**
+ * Enchaînements d'additions et de soustractions sans parenthèses (French 6ème).
+ * Always contains a `−` before another `+` or `−` so wrong right-to-left grouping fails.
+ */
+function gAddSubChain(tier, level, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const fourTerms = rnd() < (tier >= 3 ? 0.65 : 0.50);
+  const hi = tier >= 3 ? 35 : 18;
+  const stepHi = tier >= 3 ? 25 : 12;
+
+  if (!fourTerms) {
+    // Expert L5+ age ≥ 11 may occasionally dip negative at the final step.
+    if (ctx.diff === 'expert' && level >= 5 && ctx.age >= 11 && rnd() < 0.20) {
+      const b = rint(3, 12, rnd);
+      const a = b + rint(1, 8, rnd);
+      const c = (a - b) + rint(1, 10, rnd);
+      return {
+        t: `${a} − ${b} − ${c}`,
+        a: a - b - c,
+        tag: C.chainTag,
+        source: '6e-dec2026:addsub-chain'
+      };
+    }
+    if (rnd() < 0.65) {
+      // a − b + c  (trap: computing b + c first gives a − (b + c) ≠ (a − b) + c)
+      const b = rint(2, stepHi, rnd);
+      const a = b + rint(1, hi, rnd);
+      const c = rint(2, stepHi, rnd);
+      return {
+        t: `${a} − ${b} + ${c}`,
+        a: a - b + c,
+        tag: C.chainTag,
+        source: '6e-dec2026:addsub-chain'
+      };
+    }
+    // a − b − c  (trap: computing b − c first gives a − (b − c) ≠ (a − b) − c)
+    const c = rint(2, stepHi, rnd);
+    const b = rint(2, stepHi, rnd);
+    const a = b + c + rint(1, hi, rnd);
+    return {
+      t: `${a} − ${b} − ${c}`,
+      a: a - b - c,
+      tag: C.chainTag,
+      source: '6e-dec2026:addsub-chain'
+    };
+  }
+
+  // 4-term chains: notebook models D = 5 − 2 + 10 − 2 and E = 15 − 2 − 10 + 1
+  const pattern = rint(0, 2, rnd);
+  if (pattern === 0) {
+    // a − b + c − d
+    const b = rint(2, stepHi, rnd);
+    const a = b + rint(1, Math.min(15, hi), rnd);
+    const c = rint(3, stepHi + 4, rnd);
+    const d = rint(1, Math.min(stepHi, a - b + c - 1), rnd);
+    return {
+      t: `${a} − ${b} + ${c} − ${d}`,
+      a: a - b + c - d,
+      tag: C.chainTag,
+      source: '6e-dec2026:addsub-chain'
+    };
+  }
+  if (pattern === 1) {
+    // a − b − c + d
+    const b = rint(2, stepHi, rnd);
+    const c = rint(2, stepHi, rnd);
+    const a = b + c + rint(1, Math.min(15, hi), rnd);
+    const d = rint(1, stepHi, rnd);
+    return {
+      t: `${a} − ${b} − ${c} + ${d}`,
+      a: a - b - c + d,
+      tag: C.chainTag,
+      source: '6e-dec2026:addsub-chain'
+    };
+  }
+  // a + b − c + d  (trap: computing c + d first gives a + b − (c + d))
+  const a = rint(3, hi, rnd);
+  const b = rint(2, stepHi, rnd);
+  const c = rint(2, Math.min(stepHi + 5, a + b - 1), rnd);
+  const d = rint(2, stepHi, rnd);
+  return {
+    t: `${a} + ${b} − ${c} + ${d}`,
+    a: a + b - c + d,
+    tag: C.chainTag,
+    source: '6e-dec2026:addsub-chain'
+  };
+}
+
 function gAddSub(level, ctx) {
   const rnd = ctx.rnd;
   const C = L(ctx.lang);
+  const tier = pvTier(level, ctx);
+  if (tier >= 2 && rnd() < (tier >= 3 ? 0.38 : 0.32)) {
+    return gAddSubChain(tier, level, ctx);
+  }
   let a, b;
   if (level <= 1) { a = rint(11, 49, rnd); b = rint(2, 9, rnd); }
   else if (level <= 2) { a = rint(15, 79, rnd); b = rint(6, 29, rnd); }
@@ -994,6 +1399,681 @@ function gClassicDeci(level, ctx, tier) {
   return { t: C.half(fr(n * 2)), a: n, tag: C.halfTag };
 }
 
+/* ---------- division (French 6ème: vocabulaire, critères, division euclidienne) ---------- */
+
+function strChoices(labels, rnd) {
+  return shuffle(labels.map((label) => ({ v: label, label })), rnd);
+}
+
+function ynChoices(C) {
+  return [{ v: C.yes, label: C.yes }, { v: C.no, label: C.no }];
+}
+
+/** I — Vocabulaire : multiple, diviseur, divisible par (from a = b × c). */
+function gDivVocab(tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const bHi = tier === 1 ? 7 : 9;
+  const cHi = tier === 1 ? 9 : 12;
+  let b, c;
+  do {
+    b = rint(2, bHi, rnd);
+    c = rint(3, cHi, rnd);
+  } while (b === c);
+  const a = b * c;
+  const W = C.divWords;
+  const kind = rint(0, 3, rnd);
+
+  if (kind === 0) {
+    return {
+      t: C.divMultBlank(a, b, c),
+      a: W.multiple,
+      tag: C.divVocabTag,
+      choices: strChoices([W.multiple, W.diviseur, W.quotient], rnd),
+      source: '6e-dec2026:div-vocab'
+    };
+  }
+  if (kind === 1) {
+    return {
+      t: C.divDivBlank(a, b, c),
+      a: W.diviseur,
+      tag: C.divVocabTag,
+      choices: strChoices([W.diviseur, W.multiple, W.reste], rnd),
+      source: '6e-dec2026:div-vocab'
+    };
+  }
+  if (kind === 2) {
+    return {
+      t: C.divDivisBlank(a, b, c),
+      a: W.divisible,
+      tag: C.divVocabTag,
+      choices: strChoices([W.divisible, W.multiple, W.diviseur], rnd),
+      source: '6e-dec2026:div-vocab'
+    };
+  }
+  const truth = rnd() < 0.5;
+  const sub = rint(0, 2, rnd);
+  let t;
+  if (truth) {
+    t = sub === 0
+      ? C.divStmtMult(a, b, c, a, b)
+      : sub === 1
+        ? C.divStmtDiv(a, b, c, b, a)
+        : C.divStmtDivis(a, b, c, a, c);
+  } else {
+    t = sub === 0
+      ? C.divStmtMult(a, b, c, b, a)
+      : sub === 1
+        ? C.divStmtDiv(a, b, c, a, b)
+        : C.divStmtDivis(a, b, c, c, a);
+  }
+  return {
+    t,
+    a: truth ? C.yes : C.no,
+    tag: C.divVocabTag,
+    choices: ynChoices(C),
+    source: '6e-dec2026:div-vocab'
+  };
+}
+
+function makeDivisible(k, lo, hi, rnd) {
+  const qLo = Math.ceil(lo / k);
+  const qHi = Math.floor(hi / k);
+  return rint(qLo, qHi, rnd) * k;
+}
+
+function makeNotDivisible(k, lo, hi, rnd) {
+  for (let i = 0; i < 40; i++) {
+    let n = rint(lo, hi, rnd);
+    // Near-miss traps: for 4, bias toward even numbers not divisible by 4; for 9, multiples of 3 not 9.
+    if (k === 4 && rnd() < 0.6) n = n - (n % 2);
+    if (k === 9 && rnd() < 0.6) n = n - (n % 3);
+    if (n >= lo && n <= hi && n % k !== 0) return n;
+  }
+  const base = makeDivisible(k, lo, hi - 1, rnd);
+  return base + 1;
+}
+
+/** II — Critères de divisibilité par 2, 3, 4, 5, 9, 10. */
+function gDivCriteria(tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const pool = tier === 1 ? [2, 5, 10] : [2, 3, 4, 5, 9, 10];
+  const lo = tier === 1 ? 24 : tier === 2 ? 120 : 1200;
+  const hi = tier === 1 ? 499 : tier === 2 ? 9899 : 59999;
+  const kind = rint(0, 2, rnd);
+
+  if (kind === 0) {
+    // Yes / No
+    const k = pick(pool, rnd);
+    const yes = rnd() < 0.5;
+    const n = yes ? makeDivisible(k, lo, hi, rnd) : makeNotDivisible(k, lo, hi, rnd);
+    return {
+      t: C.divCritYN(n, k),
+      a: yes ? C.yes : C.no,
+      tag: C.divCritTag,
+      choices: ynChoices(C),
+      source: '6e-dec2026:div-criteria'
+    };
+  }
+
+  if (kind === 1) {
+    // "Which number is divisible by k?" (3 choices at tier 1, 4 at tier 2+)
+    const k = pick(pool, rnd);
+    const count = tier === 1 ? 3 : 4;
+    const good = makeDivisible(k, lo, hi, rnd);
+    const used = new Set([good]);
+    const nums = [good];
+    while (nums.length < count) {
+      const bad = makeNotDivisible(k, lo, hi, rnd);
+      if (!used.has(bad)) { used.add(bad); nums.push(bad); }
+    }
+    return {
+      t: C.divCritWhich(k),
+      a: good,
+      tag: C.divCritTag,
+      choices: shuffle(nums.map((n) => ({ v: n, label: String(n) })), rnd),
+      source: '6e-dec2026:div-criteria'
+    };
+  }
+
+  // "This number is divisible by…" — strictly ONE choice divides n.
+  const allDivs = [2, 3, 4, 5, 9, 10];
+  const k = pick(pool, rnd);
+  // Candidate distractors that are NOT implied by k (e.g. if k=4, exclude 2; if k=9, exclude 3; if k=10, exclude 2 & 5).
+  const allowedDistractors = allDivs.filter((d) => d !== k && k % d !== 0);
+  const count = tier === 1 ? 3 : 4;
+  let n = 0;
+  let chosen = null;
+  for (let tries = 0; tries < 80; tries++) {
+    const cand = makeDivisible(k, lo, hi, rnd);
+    const nonDiv = allowedDistractors.filter((d) => cand % d !== 0);
+    if (nonDiv.length >= count - 1) {
+      n = cand;
+      chosen = [k, ...shuffle(nonDiv.slice(), rnd).slice(0, count - 1)];
+      break;
+    }
+  }
+  if (!chosen) {
+    // Guaranteed deterministic fallback for every k in {2,3,4,5,9,10}
+    const fallbacks = {
+      2: [502, [2, 3, 5, 9]],
+      3: [321, [3, 2, 5, 9]],
+      4: [512, [4, 3, 5, 9]],
+      5: [715, [5, 2, 3, 4]],
+      9: [189, [9, 2, 4, 5]],
+      10: [230, [10, 3, 4, 9]]
+    };
+    const fb = fallbacks[k];
+    n = fb[0];
+    chosen = fb[1].slice(0, count);
+  }
+  return {
+    t: C.divCritBy(n),
+    a: k,
+    tag: C.divCritTag,
+    choices: shuffle(chosen.map((d) => ({ v: d, label: String(d) })), rnd),
+    source: '6e-dec2026:div-criteria'
+  };
+}
+
+/** III — Division euclidienne : a = b × q + r, r < b. */
+function gDivEuclid(tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const bLo = tier === 1 ? 3 : tier === 2 ? 4 : 6;
+  const bHi = tier === 1 ? 7 : tier === 2 ? 12 : 15;
+  const qLo = tier === 1 ? 2 : tier === 2 ? 3 : 5;
+  const qHi = tier === 1 ? 9 : tier === 2 ? 15 : 24;
+
+  const b = rint(bLo, bHi, rnd);
+  const q = rint(qLo, qHi, rnd);
+  const r = rint(1, b - 1, rnd);
+  const a = b * q + r;
+  const kind = rint(0, 5, rnd);
+
+  if (kind === 0) {
+    return {
+      t: C.divEuclidQ(a, b),
+      a: q,
+      tag: C.divEuclidTag,
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+  if (kind === 1) {
+    return {
+      t: C.divEuclidR(a, b),
+      a: r,
+      tag: C.divEuclidTag,
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+  if (kind === 2) {
+    // Short word problem (bouquets, boîtes, équipes, paquets)
+    const askQ = rnd() < 0.5;
+    const tpl = pick(askQ ? C.divWordQ : C.divWordR, rnd);
+    return {
+      t: tpl(a, b),
+      a: askQ ? q : r,
+      tag: C.divEuclidTag,
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+  if (kind === 3) {
+    // Encadrement par multiples consécutifs : b × ? ≤ a < b × (? + 1)
+    return {
+      t: C.divEncad(a, b),
+      a: q,
+      tag: C.divEncadTag,
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+  if (kind === 4) {
+    // Identify dividende / diviseur / quotient / reste — ensure all 4 numbers are pairwise distinct.
+    let bb = b, qq = q, rr = r, aa = a;
+    for (let i = 0; i < 30; i++) {
+      if (bb !== qq && bb !== rr && qq !== rr && aa !== bb && aa !== qq && aa !== rr) break;
+      bb = rint(Math.max(4, bLo), bHi, rnd);
+      qq = rint(Math.max(3, qLo), qHi, rnd);
+      rr = rint(1, bb - 1, rnd);
+      aa = bb * qq + rr;
+    }
+    if (bb === qq || bb === rr || qq === rr) { bb = 9; qq = 11; rr = 5; aa = 104; }
+    const W = C.divWords;
+    const roles = [
+      { key: W.dividende, val: aa },
+      { key: W.diviseur, val: bb },
+      { key: W.quotient, val: qq },
+      { key: W.reste, val: rr }
+    ];
+    const target = pick(roles, rnd);
+    if (rnd() < 0.5) {
+      return {
+        t: C.divIdRole(aa, bb, qq, rr, target.key),
+        a: target.val,
+        tag: C.divEuclidTag,
+        choices: shuffle(roles.map((x) => ({ v: x.val, label: String(x.val) })), rnd),
+        source: '6e-dec2026:div-euclid'
+      };
+    }
+    return {
+      t: C.divIdVal(aa, bb, qq, rr, target.val),
+      a: target.key,
+      tag: C.divEuclidTag,
+      choices: strChoices(roles.map((x) => x.key), rnd),
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+
+  // Validity trap: r < b (valid) vs r ≥ b (invalid, e.g. 104 = 9 × 10 + 14)
+  const valid = rnd() < 0.5;
+  if (valid) {
+    return {
+      t: C.divValid(a, b, q, r),
+      a: C.yes,
+      tag: C.divEuclidTag,
+      choices: ynChoices(C),
+      source: '6e-dec2026:div-euclid'
+    };
+  }
+  const qBad = Math.max(1, q - 1);
+  const rBad = a - b * qBad; // guaranteed >= b
+  return {
+    t: C.divValid(a, b, qBad, rBad),
+    a: C.no,
+    tag: C.divEuclidTag,
+    choices: ynChoices(C),
+    source: '6e-dec2026:div-euclid'
+  };
+}
+
+const DIV_WEIGHTS = {
+  1: [[gDivVocab, 30], [gDivCriteria, 35], [gDivEuclid, 35]],
+  2: [[gDivVocab, 25], [gDivCriteria, 35], [gDivEuclid, 40]],
+  3: [[gDivVocab, 20], [gDivCriteria, 35], [gDivEuclid, 45]]
+};
+
+function gDiv(level, ctx) {
+  const tier = pvTier(level, ctx);
+  return weighted(DIV_WEIGHTS[tier], ctx.rnd)(tier, ctx);
+}
+
+/* ---------- géométrie (French 6ème: cercles, disques, polygones, triangles, quadrilatères) ---------- */
+
+/** I — Cercle & Disque. */
+function gGeomCircle(tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const kind = rint(0, 5, rnd);
+
+  if (kind === 0) {
+    // Vocabulaire on inline SVG
+    const feat = pick(['rayon', 'diametre', 'corde', 'arc'], rnd);
+    const pts = { O: 'O', A: 'A', B: 'B', C: 'C', D: 'D' };
+    const opts = C.geomCircleOpts;
+    const t = feat === 'rayon'
+      ? C.geomFigIs(`[${pts.O}${pts.A}]`)
+      : feat === 'diametre'
+        ? C.geomFigIs(`[${pts.C}${pts.D}]`)
+        : feat === 'corde'
+          ? C.geomFigIs(`[${pts.B}${pts.C}]`)
+          : C.geomFigArc(pts.B, pts.C);
+    return {
+      t,
+      a: opts[feat],
+      tag: C.geomCircleTag,
+      svg: svgCircleVocab(feat, pts),
+      choices: strChoices([opts.rayon, opts.diametre, opts.corde, opts.arc], rnd),
+      source: '6e-dec2026:geom-circle'
+    };
+  }
+
+  if (kind === 1) {
+    // Distance ("le rayon" / "le diamètre") vs segment ("un rayon" / "un diamètre")
+    const D = C.geomDistVsSeg;
+    const item = pick([
+      { t: D.leR, a: D.dist },
+      { t: D.unR, a: D.seg },
+      { t: D.leD, a: D.dist },
+      { t: D.unD, a: D.seg }
+    ], rnd);
+    return {
+      t: item.t,
+      a: item.a,
+      tag: C.geomCircleTag,
+      choices: strChoices([D.dist, D.seg], rnd),
+      source: '6e-dec2026:geom-circle'
+    };
+  }
+
+  if (kind === 2) {
+    // Numerical d = 2r and r = d / 2 (pad + inline SVG)
+    const askDiam = rnd() < 0.5;
+    if (askDiam) {
+      const r = tier >= 2 && rnd() < 0.45 ? rint(3, 19, rnd) / 2 : rint(2, tier === 1 ? 12 : 25, rnd);
+      return {
+        t: C.geomRadiusToDiam(fr(r)),
+        a: Math.round(r * 2 * 100) / 100,
+        tag: C.geomCircleTag,
+        svg: svgCircleMeasure('r', fr(r) + ' cm'),
+        source: '6e-dec2026:geom-circle'
+      };
+    }
+    const d = tier >= 2 && rnd() < 0.45 ? rint(3, 25, rnd) : rint(2, tier === 1 ? 12 : 25, rnd) * 2;
+    return {
+      t: C.geomDiamToRadius(fr(d)),
+      a: d / 2,
+      tag: C.geomCircleTag,
+      svg: svgCircleMeasure('d', fr(d) + ' cm'),
+      source: '6e-dec2026:geom-circle'
+    };
+  }
+
+  if (kind === 3) {
+    // Centre = milieu de chaque diamètre
+    const O = C.geomCentreOpts;
+    return {
+      t: C.geomCentrePrompt,
+      a: O.ok,
+      tag: C.geomCircleTag,
+      choices: strChoices([O.ok, O.d1, O.d2, O.d3], rnd),
+      source: '6e-dec2026:geom-circle'
+    };
+  }
+
+  if (kind === 4) {
+    // Equidistance property (direct: pad + SVG, or converse: choices)
+    const triples = [
+      ['F', 'P', 'N'],
+      ['G', 'I', 'H'],
+      ['O', 'A', 'B'],
+      ['K', 'M', 'L']
+    ];
+    const [centre, p1, p2] = pick(triples, rnd);
+    const r = tier >= 2 && rnd() < 0.4 ? rint(5, 17, rnd) / 2 : rint(2, 12, rnd);
+    if (rnd() < 0.5) {
+      return {
+        t: C.geomEquiDirect(p1, p2, centre, fr(r)),
+        a: r,
+        tag: C.geomCircleTag,
+        svg: svgCircleEquidistant(centre, p1, p2, fr(r) + ' cm'),
+        source: '6e-dec2026:geom-circle'
+      };
+    }
+    const midLbl = C.geomMidOf(p1, p2);
+    return {
+      t: C.geomEquiConverse(p1, p2, centre, fr(r)),
+      a: centre,
+      tag: C.geomCircleTag,
+      choices: strChoices([centre, p1, p2, midLbl], rnd),
+      source: '6e-dec2026:geom-circle'
+    };
+  }
+
+  // Disque vs Cercle (in / on / out, with inline SVG)
+  const r = rint(3, 8, rnd);
+  const rel = pick(['in', 'on', 'out'], rnd);
+  const om = rel === 'in'
+    ? r - pick([1, 1.5, 2].filter((d) => r - d >= 1), rnd)
+    : rel === 'on'
+      ? r
+      : r + pick([1, 1.5, 2], rnd);
+  const O = C.geomDiskOpts;
+  return {
+    t: C.geomDiskPrompt(fr(r), fr(om)),
+    a: O[rel],
+    tag: C.geomCircleTag,
+    svg: svgDiskPoint(rel, fr(r), fr(om)),
+    choices: strChoices([O.in, O.on, O.out], rnd),
+    source: '6e-dec2026:geom-circle'
+  };
+}
+
+const QUAD_WORDS = [
+  ['T', 'O', 'U', 'R'],
+  ['P', 'A', 'R', 'C'],
+  ['L', 'U', 'N', 'E'],
+  ['B', 'O', 'I', 'S'],
+  ['V', 'E', 'N', 'T'],
+  ['M', 'U', 'R', 'S']
+];
+
+/** II — Polygones & Quadrilatères. */
+function gGeomPolygon(_tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const kind = rint(0, 2, rnd);
+
+  if (kind === 0) {
+    // Names by side count: triangle (3), quadrilatère (4), pentagone (5), hexagone (6)
+    const sides = pick([3, 4, 5, 6], rnd);
+    const N = C.geomPolyNames;
+    const withFig = rnd() < 0.65;
+    return {
+      t: withFig ? C.geomPolyFigPrompt : C.geomPolyCountPrompt(sides),
+      a: N[sides],
+      tag: C.geomPolyTag,
+      svg: withFig ? svgPolygonBySides(sides) : undefined,
+      choices: strChoices([N[3], N[4], N[5], N[6]], rnd),
+      source: '6e-dec2026:geom-polygon'
+    };
+  }
+
+  if (kind === 1) {
+    // Vocabulaire on convex quadrilateral ABCD: côtés opposés, côtés consécutifs, diagonales
+    const letters = ['A', 'B', 'C', 'D'];
+    const V = C.geomQuadVocab;
+    const sub = pick(['opposite', 'consecutive', 'diagonal'], rnd);
+    if (sub === 'opposite') {
+      return {
+        t: C.geomQuadPairPrompt('[AD]', '[BC]'),
+        a: V.opp,
+        tag: C.geomPolyTag,
+        svg: svgQuadContour(letters, 'opposite'),
+        choices: strChoices([V.opp, V.cons, V.diags], rnd),
+        source: '6e-dec2026:geom-polygon'
+      };
+    }
+    if (sub === 'consecutive') {
+      return {
+        t: C.geomQuadPairPrompt('[AB]', '[BC]'),
+        a: V.cons,
+        tag: C.geomPolyTag,
+        svg: svgQuadContour(letters, 'consecutive'),
+        choices: strChoices([V.opp, V.cons, V.diags], rnd),
+        source: '6e-dec2026:geom-polygon'
+      };
+    }
+    return {
+      t: C.geomQuadDiagPrompt('[AC]'),
+      a: V.diag,
+      tag: C.geomPolyTag,
+      svg: svgQuadContour(letters, 'diagonal'),
+      choices: strChoices([V.diag, V.side, V.vertex, V.radius], rnd),
+      source: '6e-dec2026:geom-polygon'
+    };
+  }
+
+  // Naming order trap: contour name (e.g. TOUR) vs crossed name (e.g. TROU)
+  const L4 = pick(QUAD_WORDS, rnd);
+  const [a, b, c, d] = L4;
+  const validNames = [a + b + c + d, b + c + d + a, c + d + a + b, d + a + b + c, a + d + c + b, d + c + b + a];
+  const crossedNames = [a + d + b + c, a + c + b + d, a + b + d + c, a + c + d + b];
+  if (rnd() < 0.55) {
+    const good = pick(validNames, rnd);
+    const bads = shuffle(crossedNames.slice(), rnd).slice(0, 3);
+    return {
+      t: C.geomContourPick,
+      a: good,
+      tag: C.geomPolyTag,
+      svg: svgQuadContour(L4, 'none'),
+      choices: strChoices([good, ...bads], rnd),
+      source: '6e-dec2026:geom-polygon'
+    };
+  }
+  const ok = rnd() < 0.5;
+  const candidate = ok ? pick(validNames, rnd) : pick(crossedNames, rnd);
+  return {
+    t: C.geomContourYN(candidate),
+    a: ok ? C.yes : C.no,
+    tag: C.geomPolyTag,
+    svg: svgQuadContour(L4, 'none'),
+    choices: ynChoices(C),
+    source: '6e-dec2026:geom-polygon'
+  };
+}
+
+const TRI_LETTER_SETS = [
+  ['U', 'R', 'E'],
+  ['O', 'T', 'M'],
+  ['B', 'U', 'S'],
+  ['P', 'O', 'U'],
+  ['A', 'B', 'C'],
+  ['D', 'E', 'F'],
+  ['M', 'N', 'P']
+];
+
+/** III — Triangles : construction & triangles particuliers. */
+function gGeomTriangle(_tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const kind = rint(0, 2, rnd);
+
+  if (kind === 0) {
+    // Compass construction step order for a triangle given 3 side lengths
+    const sub = rint(0, 2, rnd);
+    if (sub === 0) {
+      const O = C.geomTriStep1Opts;
+      return {
+        t: C.geomTriStep1,
+        a: O.ok,
+        tag: C.geomTriTag,
+        choices: strChoices([O.ok, O.d1, O.d2, O.d3], rnd),
+        source: '6e-dec2026:geom-triangle'
+      };
+    }
+    if (sub === 1) {
+      const O = C.geomTriStep2Opts;
+      return {
+        t: C.geomTriStep2,
+        a: O.ok,
+        tag: C.geomTriTag,
+        choices: strChoices([O.ok, O.d1, O.d2, O.d3], rnd),
+        source: '6e-dec2026:geom-triangle'
+      };
+    }
+    const O = C.geomTriOrderOpts;
+    return {
+      t: C.geomTriOrderPrompt,
+      a: O.ok,
+      tag: C.geomTriTag,
+      choices: strChoices([O.ok, O.d1, O.d2, O.d3], rnd),
+      source: '6e-dec2026:geom-triangle'
+    };
+  }
+
+  if (kind === 1) {
+    // Identify triangle nature from coded inline SVG
+    const allKinds = ['quelconque', 'equilateral', 'isocele', 'rectangle', 'rectangle_isocele'];
+    const target = pick(allKinds, rnd);
+    const letters = pick(TRI_LETTER_SETS, rnd);
+    const N = C.geomTriNames;
+    const others = shuffle(allKinds.filter((k) => k !== target), rnd).slice(0, 3);
+    return {
+      t: C.geomTriNaturePrompt,
+      a: N[target],
+      tag: C.geomTriTag,
+      svg: svgTriangle(target, letters),
+      choices: strChoices([N[target], ...others.map((k) => N[k])], rnd),
+      source: '6e-dec2026:geom-triangle'
+    };
+  }
+
+  // Sommet principal / Base principale (isocèle) OR Rectangle en … (rectangle)
+  const sub = rint(0, 2, rnd);
+  if (sub === 0) {
+    const letters = pick([['U', 'R', 'E'], ['A', 'B', 'C'], ['S', 'I', 'T']], rnd);
+    return {
+      t: C.geomIsoApex,
+      a: letters[0],
+      tag: C.geomTriTag,
+      svg: svgTriangle('isocele', letters),
+      choices: strChoices(letters.slice(), rnd),
+      source: '6e-dec2026:geom-triangle'
+    };
+  }
+  if (sub === 1) {
+    const letters = pick([['U', 'R', 'E'], ['A', 'B', 'C'], ['S', 'I', 'T']], rnd);
+    const [apex, b1, b2] = letters;
+    const base = `[${b1}${b2}]`;
+    return {
+      t: C.geomIsoBase,
+      a: base,
+      tag: C.geomTriTag,
+      svg: svgTriangle('isocele', letters),
+      choices: strChoices([base, `[${apex}${b1}]`, `[${apex}${b2}]`], rnd),
+      source: '6e-dec2026:geom-triangle'
+    };
+  }
+  const letters = pick([['O', 'T', 'M'], ['B', 'U', 'S'], ['E', 'D', 'F']], rnd);
+  const shape = rnd() < 0.5 ? 'rectangle' : 'rectangle_isocele';
+  return {
+    t: C.geomRightAt,
+    a: letters[0],
+    tag: C.geomTriTag,
+    svg: svgTriangle(shape, letters),
+    choices: strChoices(letters.slice(), rnd),
+    source: '6e-dec2026:geom-triangle'
+  };
+}
+
+/** IV — Quadrilatères particuliers : quelconque, losange, rectangle, carré. */
+function gGeomQuad(_tier, ctx) {
+  const rnd = ctx.rnd;
+  const C = L(ctx.lang);
+  const N = C.geomQuadNames;
+  const all = [N.quelconque, N.losange, N.rectangle, N.carre];
+
+  if (rnd() < 0.65) {
+    const target = pick(['quelconque', 'losange', 'rectangle', 'carre'], rnd);
+    const letters = pick([['A', 'B', 'C', 'D'], ['E', 'F', 'G', 'H'], ['M', 'N', 'P', 'Q']], rnd);
+    return {
+      t: C.geomQuadNaturePrompt,
+      a: N[target],
+      tag: C.geomQuadTag,
+      svg: svgSpecialQuad(target, letters),
+      choices: strChoices(all, rnd),
+      source: '6e-dec2026:geom-quad'
+    };
+  }
+
+  const def = pick([
+    { t: C.geomQuadDefSquare, a: N.carre },
+    { t: C.geomQuadDefRhombus, a: N.losange },
+    { t: C.geomQuadDefRect, a: N.rectangle },
+    { t: C.geomQuadSquareAlso, a: N.losange }
+  ], rnd);
+  return {
+    t: def.t,
+    a: def.a,
+    tag: C.geomQuadTag,
+    choices: strChoices(all, rnd),
+    source: '6e-dec2026:geom-quad'
+  };
+}
+
+const GEOM_WEIGHTS = [
+  [gGeomCircle, 30],
+  [gGeomPolygon, 20],
+  [gGeomTriangle, 28],
+  [gGeomQuad, 22]
+];
+
+function gGeom(level, ctx) {
+  const tier = pvTier(level, ctx);
+  return weighted(GEOM_WEIGHTS, ctx.rnd)(tier, ctx);
+}
+
 const FAMILY_FNS = {
   tables: gTables,
   addsub: gAddSub,
@@ -1001,33 +2081,62 @@ const FAMILY_FNS = {
   deci: gDeci,
   frac: gFrac,
   mes: gMes,
-  malin: gMalin
+  div: gDiv,
+  geom: gGeom,
+  malin: gMalin,
+  ...COLLEGE_FAMILY_FNS
 };
 
-const MIX_BAG = ['tables', 'tables', 'addsub', 'addsub', 'comp', 'deci', 'frac', 'mes', 'malin', 'malin'];
+const MIX_BAG = ['tables', 'tables', 'addsub', 'addsub', 'comp', 'deci', 'frac', 'mes', 'div', 'geom', 'prop6', 'malin', 'malin'];
+
+function inferLegacySource(famKey, q) {
+  if (q.source) return q.source;
+  if (famKey === 'tables') return '6e-bo2025:tables';
+  if (famKey === 'addsub') return '6e-bo2025:addsub';
+  if (famKey === 'comp') return '6e-bo2025:comp';
+  if (famKey === 'frac') return '6e-bo2025:frac';
+  if (famKey === 'malin') return '6e-bo2025:malin';
+  if (famKey === 'deci') {
+    const pv = /chiffre des|nombre (?:de |d')|Écris :|Write:|Le plus grand|Which is larger|Arrondi|Troncature|Round |Truncate |= \? \/ (?:10|100|1000|10000)$/.test(q.t);
+    return pv ? '6e-bo2025:deci-pv' : '6e-bo2025:deci-ops';
+  }
+  if (famKey === 'mes') {
+    if (/^(?:Aire|Périmètre|Area|Perimeter)/.test(q.t)) return '6e-bo2025:mes-geo';
+    if (/= \? (?:min|h|s)$/.test(q.t)) return '6e-bo2025:mes-time';
+    return '6e-bo2025:mes-units';
+  }
+  return '6e-bo2025:tables';
+}
 
 /**
  * @param {number} level 1–6
- * @param {{mode?:string,diff?:string,age?:number,lang?:string,random?:()=>number}} [ctx]
- * @returns {{t:string,a:number,tag:string,fam:string,famKey:string,
- *            choices?:{v:number,label:string}[]}}
- *   `choices` is present only when the question is a pick among options already on screen; the
- *   labels are shuffled and exactly one carries `v === a`. Everything else is typed on the pad.
+ * @param {{mode?:string,grade?:string,diff?:string,age?:number,lang?:string,random?:()=>number}} [ctx]
+ * @returns {{t:string,a:number|string,tag:string,fam:string,famKey:string,grade:string,
+ *            source:string,exp?:string,choices?:{v:number|string,label:string}[],svg?:string}}
  */
 export function generateQuestion(level, ctx = {}) {
   const rnd = ctx.random || Math.random;
-  const mode = ctx.mode || 'tables';
+  const grade = GRADE_MODES[ctx.grade] ? ctx.grade : '6e';
+  const mode = ctx.mode || GRADE_MODES[grade][0];
   const inner = {
     rnd,
     mode,
+    grade,
     diff: ctx.diff || 'moyen',
     age: ctx.age == null ? 11 : ctx.age,
     lang: ctx.lang || 'fr'
   };
-  const famKey = mode === 'mix' ? pick(MIX_BAG, rnd) : mode;
+  let famKey;
+  if (mode === 'mix') {
+    famKey = grade === '6e' ? pick(MIX_BAG, rnd) : pick(GRADE_MODES[grade], rnd);
+  } else {
+    famKey = mode;
+  }
   const fn = FAMILY_FNS[famKey] || gDeci;
   const q = fn(level, inner);
   q.famKey = famKey;
   q.fam = FAM[famKey];
+  q.source = inferLegacySource(famKey, q);
+  q.grade = SOURCES[q.source] ? SOURCES[q.source].level : grade;
   return q;
 }

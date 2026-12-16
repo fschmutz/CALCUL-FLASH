@@ -3,24 +3,27 @@
 | Key | What |
 | --- | --- |
 | `tables` | Times tables to 12, inverse division |
-| `addsub` | Addition and subtraction; Expert can go negative |
+| `addsub` | Addition and subtraction; 3–4 term left-to-right chains without parentheses from tier 2 (age ≥ 10); Expert can go negative |
 | `comp` | Complements to 10, 20, 50, 100, 200, 500, 1000, 1 |
 | `deci` | ×10 / ×100, ÷10, × and ÷ by 0,1 / 0,01 / 0,001, tenths, decimal × whole, ragged sums, make 1 — plus the 6e place-value family and the decimals-at-work family (see below) |
 | `frac` | Halves, quarters, thirds, n/d of a number, percentages |
 | `mes` | Units (m↔cm, km↔m, kg↔g, L↔mL), euros ↔ centimes, time, geometry (see below) |
+| `div` | French 6ème division: vocabulary (*multiple*, *diviseur*, *divisible par*), divisibility criteria (2, 3, 4, 5, 9, 10), Euclidean division (`a = b × q + r`, `r < b`) |
+| `geom` | French 6ème geometry with inline SVG figures & codages: circles & disks, polygons & quadrilaterals, triangles, special quadrilaterals |
 | `malin` | Squares, ×5 / ×9 / ×11 / ×25 / ×20, doubles, +99 |
-| `mix` | Weighted draw from the seven families |
+| `mix` | Weighted draw from all nine families |
 
 Copy is French by default; the English toggle translates UI and worded prompts (`Half of…`, `Make 100`).
 Numbers keep the French comma in both languages, because that is the only decimal separator the pad types.
 
-**The pad is the contract.** Every answer is a single number of at most six characters, digits, one comma
-and an optional minus. No item may ask for two fields (`2 h 20`), a unit, or a word.
+**The pad is the contract.** Every typed answer is a single number of at most six characters, digits, one comma
+and an optional minus. No typed item may ask for two fields (`2 h 20`), a unit, or a word.
 
-**Except when the options are already on the card.** An item may instead carry `choices`, an array of
-`{ v, label }` — one big button per option, shuffled, exactly one of them worth `a`. The round loop then hides
-the pad and the typing display, and one tap answers: no OK key, no confirm step. Today only *comparer* (item D
-below) does this. Everything else is typed.
+**Except when the options are on the card.** An item may instead carry `choices`, an array of `{ v, label }`
+(numeric or string `v`) — big tappable buttons, exactly one of them matching `a`. The round loop then hides
+the pad and the typing display, and one tap answers: no OK key, no confirm step. *Comparer* in `deci`,
+vocabulary / divisibility / validity checks in `div`, and visual / conceptual items in `geom` use this contract.
+Everything else is typed.
 
 ## `deci`
 
@@ -145,3 +148,60 @@ Units stay in the prompt (cm); the answer is a bare number.
 
 Triangle sides always satisfy the triangle inequality, so the shape asked about can actually exist.
 Rectangles and ½ab never reach age ≤ 9, whose geometry stays squares.
+
+## `addsub` — Enchaînements sans parenthèses (6ème)
+
+From tier 2 (age ≥ 10, level ≥ 2), `addsub` mixes in 3–4 term addition/subtraction chains without parentheses
+(`15 − 2 − 10 + 1`, `5 − 2 + 10 − 2`), tagged `6e-dec2026:addsub-chain`. Every chain includes a subtraction
+before a later `+` or `−` so wrong right-to-left grouping gives a different answer. Answers are single integers
+typed on the pad (non-negative, except Expert level ≥ 5 age ≥ 11).
+
+## `div` — Division (6ème)
+
+Three sections, strictly on the 6ème syllabus (no decimal division, no prime factorisation):
+
+- **I. Vocabulaire** (`6e-dec2026:div-vocab`, choices): from `a = b × c`, distinguish *multiple*, *diviseur*, and *divisible par*.
+- **II. Critères de divisibilité** (`6e-dec2026:div-criteria`, choices): divisibility by **2, 3, 4, 5, 9, 10** — yes/no checks, "which number is divisible by k?", and "this number is divisible by…". Tier 1 starts with `{2, 5, 10}`; tiers 2–3 cover all six.
+- **III. Division euclidienne** (`6e-dec2026:div-euclid`, pad + choices): `a = b × q + r` with `r < b` — quotient, remainder, short word problems (bouquets, boîtes, équipes, paquets), encadrement (`b × ? ≤ a < b × (? + 1)`), identifying *dividende / diviseur / quotient / reste*, and the `r ≥ b` validity trap.
+
+## `geom` — Cercles, Disques & Polygones (6ème)
+
+Four sections with CSP-safe inline SVG diagrams and standard French geometry codages (`/`, `∟`), strictly on the
+6ème syllabus (no angle measures in degrees, no `2πr` / `πr²`, no Pythagoras, no symmetry axes):
+
+- **I. Cercle & Disque** (`6e-dec2026:geom-circle`): vocabulary (*un rayon*, *un diamètre*, *une corde*, *un arc de cercle*), distance (*le rayon / le diamètre*) vs segment (*un rayon / un diamètre*), `d = 2r` & `r = d / 2` (numeric pad), centre as midpoint of every diameter, equidistance & converse, and *disque* vs *cercle* (`OM < r`, `OM = r`, `OM > r`).
+- **II. Polygones & Quadrilatères** (`6e-dec2026:geom-polygon`): names for 3–6 sides (*triangle*, *quadrilatère*, *pentagone*, *hexagone*), *côtés opposés*, *côtés consécutifs*, *diagonales*, and the contour naming order trap (`TOUR` vs crossed `TROU`).
+- **III. Triangles** (`6e-dec2026:geom-triangle`): compass construction step order for 3 known sides, plus the 5 special triangles (*quelconque*, *équilatéral*, *isocèle* with *sommet principal* / *base principale*, *rectangle*, *rectangle isocèle*).
+- **IV. Quadrilatères particuliers** (`6e-dec2026:geom-quad`): *quelconque*, *losange*, *rectangle*, *carré* (both visual coded SVGs and property definitions).
+
+## `prop6` — Proportionnalité, Probabilités, Angles & Algo (6ème, BO n° 16 du 17 avril 2025)
+
+Completes the 6e Cycle 3 programme: proportionality (`k×`, règle de trois, percentages 10/20/25/50/75 %, durations), simple probabilities (`p = k/n` & impossible/certain), angle classification (`aigu / droit / obtus / plat`, inline SVG), axial symmetry, perpendicular bisector (*médiatrice*), and simple sequence algorithms.
+
+## 5ème (Cycle 4 — BO n° 10 du 5 mars 2026, nouveau programme rentrée 2026–2027)
+
+- **`rel5`** — Relatifs & priorités: comparing & adding/subtracting signed integers, distances on a number line, operator precedence (×/÷ before +/−, parentheses).
+- **`frac5`** — Fractions & arithmétique: simplifying & adding/subtracting fractions (multiple denominators), proportions, prime numbers ≤ 30, prime decomposition.
+- **`lit5`** — Calcul littéral: writing expressions (`3 × x → 3x`), substituting values, reducing `ax + bx`, testing equalities.
+- **`ogd5`** — Données, proportionnalité & probas: map scales (`1/k`), percentage ratios, arithmetic mean, simple probabilities.
+- **`geom5`** — Angles, triangles, parallélogrammes & solides: `180°` angle sum (inline SVG), triangle inequality, central symmetry, parallelograms (inline SVG), triangle/parallelogram/disk areas, prism & cylinder volumes.
+- **`algo5`** — Algorithmes: variable trace, `si … alors … sinon` conditionals, Scratch-style loops.
+
+## 4ème (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
+
+- **`rel4`** — Relatifs, fractions & puissances: signed ×/÷, fraction addition/multiplication/division/inverses, powers of 10 (`10^a × 10^b`, `(10^a)^b`) and scientific notation.
+- **`lit4`** — Calcul littéral & équations: simple & double distributivity, factorisation, solving `ax + b = c` and `ax + b = cx + d`.
+- **`ogd4`** — Grandeurs, statistiques & probas: `v = d/t`, `km/h ↔ m/s`, median of odd/even series, two-step probabilities.
+- **`pyth4`** — Pythagore & cosinus: direct Pythagoras (hypotenuse & leg, inline SVG), converse / contrapositive, cosine in a right triangle (`cos = adjacent / hypoténuse`, inline SVG).
+- **`geom4`** — Transformations & solides: translations, rotations, scale factors (`k`, `k²`), pyramid & cone volumes.
+- **`algo4`** — Algorithmes & boucles: accumulator loops (`répéter n fois`), conditional branching.
+
+## 3ème (Cycle 4 — BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
+
+- **`arith3`** — Arithmétique, racines & puissances: prime factorisation, GCD & irreducible fractions, square roots (`√n`, `√(a²b)`, `√a × √b`), integer exponents.
+- **`lit3`** — Identités, équations & inéquations: `a² − b² = (a − b)(a + b)`, zero-product equations `(ax + b)(cx + d) = 0`, `x² = a`, linear inequalities (including sign flip when dividing by a negative).
+- **`fonc3`** — Fonctions, % & statistiques: images & antecedents, linear (`f(x) = ax`) & affine (`f(x) = ax + b`) functions, percentage multipliers (`×(1 ± t/100)`), range (*étendue*), two-stage probabilities.
+- **`thal3`** — Thalès & trigonométrie: classic & butterfly (*papillon*) Thalès configurations (inline SVG), converse, `sin / cos / tan` in right triangles (inline SVG).
+- **`geom3`** — Homothéties, sphères & repérage: homothety ratios (`k`, `k²`, `|k|³`), sphere area & ball volume, plane sections, latitude/longitude coordinates.
+- **`algo3`** — Programmes de calcul: multi-step calculation programs and algebraic translation.
+
