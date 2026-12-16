@@ -299,7 +299,7 @@ export function gGeom5(_level, ctx) {
       t: en ? `Triangle ABC: B = ${a1}°, C = ${a2}°. Angle A (°)?` : `Triangle ABC : B = ${a1}°, C = ${a2}°. Angle A (°) ?`,
       a: a3,
       tag: en ? 'Angle sum 180°' : 'Somme des angles',
-      svg: svgTriangleAngles(a1, a2, ['A', 'B', 'C']),
+      svg: svgTriangleAngles(a1, a2, ['A', 'B', 'C'], ctx.lang),
       source: '5e-bo2026:angles-tri',
       exp: explain(ctx.lang, 'geom5_1', { a1, a2, a3 })
     };
@@ -389,7 +389,7 @@ export function gGeom5(_level, ctx) {
       t: en ? q.en : q.fr,
       a: en ? q.okEn : q.okFr,
       tag: en ? 'Parallelogram' : 'Parallélogramme',
-      svg: svgParallelogram(['A', 'B', 'C', 'D'], true),
+      svg: svgParallelogram(['A', 'B', 'C', 'D'], true, ctx.lang),
       choices: strChoices(en ? [q.okEn, ...q.dEn] : [q.okFr, ...q.dFr], rnd),
       source: '5e-bo2026:parallelogramme',
       exp: explain(ctx.lang, q.exp)
@@ -403,7 +403,7 @@ export function gGeom5(_level, ctx) {
       t: en ? `Parallelogram: base ${b} cm, height ${h} cm. Area (cm²)?` : `Parallélogramme : base ${b} cm, hauteur ${h} cm. Aire (cm²) ?`,
       a: b * h,
       tag: en ? 'Parallelogram area' : 'Aire',
-      svg: svgParallelogram(['A', 'B', 'C', 'D'], false),
+      svg: svgParallelogram(['A', 'B', 'C', 'D'], false, ctx.lang),
       source: '5e-bo2026:mes-solides',
       exp: explain(ctx.lang, 'geom5_10', { b, h })
     };
