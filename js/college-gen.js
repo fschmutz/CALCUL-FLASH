@@ -53,6 +53,30 @@ function gcd(a, b) {
   return a || 1;
 }
 
+/** rint(a, b) that never returns a multiple of `avoid`. */
+function rintExcept(a, b, avoid, rnd) {
+  let n = rint(a, b, rnd);
+  while (n % avoid === 0) n = rint(a, b, rnd);
+  return n;
+}
+
+/** Value of a '3/4' or '7' label. */
+function fracValue(s) {
+  const [n, d = '1'] = String(s).split('/');
+  return Number(n) / Number(d);
+}
+
+/** Distractors whose value differs from the answer and from each other (12/28 is 3/7). */
+function distinctByValue(ok, labels) {
+  const seen = [fracValue(ok)];
+  return labels.filter((x) => {
+    const v = fracValue(x);
+    if (seen.some((s) => Math.abs(s - v) < 1e-12)) return false;
+    seen.push(v);
+    return true;
+  });
+}
+
 function sgn(n) {
   return n < 0 ? '−' + Math.abs(n) : String(n);
 }
@@ -309,7 +333,7 @@ export function gFrac5(_level, ctx) {
     const n2 = rint(1, d2 - 1, rnd);
     const numSum = n1 * k + n2;
     const g = gcd(numSum, d2);
-    const simp = `${numSum / g}/${d2 / g}`;
+    const simp = d2 / g === 1 ? String(numSum / g) : `${numSum / g}/${d2 / g}`;
     const dChoices = [
       simp,
       `${n1 + n2}/${d1 + d2}`,
@@ -672,8 +696,9 @@ export function gRel4(_level, ctx) {
   }
   if (kind === 1) {
     // Multiplication ou division de fractions
-    const n1 = rint(1, 5, rnd), d1 = pick([2, 3, 4, 5, 7], rnd);
-    const n2 = rint(1, 5, rnd), d2 = pick([2, 3, 4, 5, 7], rnd);
+    // n/d ≠ 1 (no 4/4 operand): with n2 = d2, × and ÷ give the same value and two choices were right.
+    const d1 = pick([2, 3, 4, 5, 7], rnd), n1 = rintExcept(1, 5, d1, rnd);
+    const d2 = pick([2, 3, 4, 5, 7], rnd), n2 = rintExcept(1, 5, d2, rnd);
     const isDiv = rnd() < 0.45;
     const rn = isDiv ? n1 * d2 : n1 * n2;
     const rd = isDiv ? d1 * n2 : d1 * d2;
@@ -683,13 +708,14 @@ export function gRel4(_level, ctx) {
       `${n1 + n2}/${d1 + d2}`,
       `${(rn + 1)}/${rd}`,
       `${isDiv ? n1 * n2 : n1 * d2}/${isDiv ? d1 * d2 : d1 * n2}`
-    ].filter((x) => x !== ok);
-    while (dist.length < 3) dist.push(`${rn + dist.length + 2}/${rd + 1}`);
+    ];
+    for (let extra = 2; dist.length < 6; extra++) dist.push(`${rn + extra}/${rd + 1}`);
+    const distinct = distinctByValue(ok, dist).slice(0, 3);
     return {
       t: `${n1}/${d1} ${isDiv ? '÷' : '×'} ${n2}/${d2} = ?`,
       a: ok,
       tag: en ? 'Fraction ops' : 'Opérations fractions',
-      choices: strChoices([ok, ...dist.slice(0, 3)], rnd),
+      choices: strChoices([ok, ...distinct], rnd),
       source: '4e-bo2020:fractions',
       exp: isDiv
         ? `Diviser par ${n2}/${d2} revient à multiplier par son inverse ${d2}/${n2} : (${n1}×${d2})/(${d1}×${n2}) = ${rn}/${rd} = ${ok}.`
