@@ -1,8 +1,9 @@
-/** 5e chapters (BO n° 10 du 5 mars 2026, NOR MENE2602912A, Annexe 2). Every item carries `source` and a step-by-step French `exp`. No DOM. */
+/** 5e chapters (BO n° 10 du 5 mars 2026, NOR MENE2602912A, Annexe 2). Every item carries `source` and a step-by-step `exp`, worded in js/i18n.js (EXP). No DOM. */
 
 import { svgTriangleAngles, svgParallelogram } from './geom-svg.js';
 import { fr, rint, pick, shuffle } from './gen-util.js';
 import { strChoices, ynChoices, gcd, sgn, par } from './college-util.js';
+import { explain } from './i18n.js';
 
 /* ============================================================================
  * 5e — Cycle 4 (BO n° 10 du 5 mars 2026, MENE2602912A)
@@ -23,7 +24,7 @@ export function gRel5(_level, ctx) {
       a: x + y,
       tag: en ? 'Signed numbers' : 'Nombres relatifs',
       source: '5e-bo2026:relatifs',
-      exp: `Addition de relatifs : ${sgn(x)} + ${par(y)} = ${sgn(x + y)}.`
+      exp: explain(ctx.lang, 'rel5_1', { x, y })
     };
   }
   if (kind === 1) {
@@ -35,7 +36,7 @@ export function gRel5(_level, ctx) {
       a: a - b,
       tag: en ? 'Signed numbers' : 'Nombres relatifs',
       source: '5e-bo2026:relatifs',
-      exp: `Soustraire ${par(b)} revient à ajouter son opposé (+${Math.abs(b)}) : ${sgn(a)} + ${Math.abs(b)} = ${sgn(a - b)}.`
+      exp: explain(ctx.lang, 'rel5_2', { b, a })
     };
   }
   if (kind === 2) {
@@ -46,7 +47,7 @@ export function gRel5(_level, ctx) {
       a: -a,
       tag: en ? 'Opposite' : 'Opposé',
       source: '5e-bo2026:relatifs',
-      exp: `L'opposé d'un nombre change son signe : l'opposé de ${fr(a)} est ${fr(-a)}.`
+      exp: explain(ctx.lang, 'rel5_3', { a })
     };
   }
   if (kind === 3) {
@@ -61,7 +62,7 @@ export function gRel5(_level, ctx) {
       tag: en ? 'Compare signed' : 'Comparer des relatifs',
       choices: shuffle([{ v: a, label: sgn(a) }, { v: b, label: sgn(b) }], rnd),
       source: '5e-bo2026:relatifs',
-      exp: `Sur une droite graduée, ${sgn(mx)} est situé à droite de ${sgn(Math.min(a, b))}, donc ${sgn(mx)} est le plus grand.`
+      exp: explain(ctx.lang, 'rel5_4', { mx, a, b })
     };
   }
   // Priorités opératoires avec × et parenthèses
@@ -73,7 +74,7 @@ export function gRel5(_level, ctx) {
       a: a + b * c,
       tag: en ? 'Order of operations' : 'Priorités opératoires',
       source: '5e-bo2026:priorites',
-      exp: `La multiplication est prioritaire : ${b} × ${c} = ${b * c}, puis ${a} + ${b * c} = ${a + b * c}.`
+      exp: explain(ctx.lang, 'rel5_5', { b, c, a })
     };
   }
   const a = rint(2, 12, rnd), b = rint(2, 9, rnd), c = rint(2, 7, rnd);
@@ -82,7 +83,7 @@ export function gRel5(_level, ctx) {
     a: (a + b) * c,
     tag: en ? 'Parentheses first' : 'Priorités opératoires',
     source: '5e-bo2026:priorites',
-    exp: `On calcule d'abord entre parenthèses : ${a} + ${b} = ${a + b}, puis ${a + b} × ${c} = ${(a + b) * c}.`
+    exp: explain(ctx.lang, 'rel5_6', { a, b, c })
   };
 }
 
@@ -101,7 +102,7 @@ export function gFrac5(_level, ctx) {
       a: n * k,
       tag: en ? 'Equivalent fractions' : 'Fractions égales',
       source: '5e-bo2026:rationnels',
-      exp: `On multiplie le dénominateur par ${k} (${d} × ${k} = ${d * k}), donc on multiplie aussi le numérateur par ${k} : ${n} × ${k} = ${n * k}.`
+      exp: explain(ctx.lang, 'frac5_1', { k, d, n })
     };
   }
   if (kind === 1) {
@@ -126,9 +127,7 @@ export function gFrac5(_level, ctx) {
       tag: en ? 'Add fractions' : 'Somme de fractions',
       choices: strChoices(dChoices, rnd),
       source: '5e-bo2026:rationnels',
-      exp: k === 1
-        ? `Même dénominateur ${d2} : (${n1} + ${n2})/${d2} = ${numSum}/${d2}${g > 1 ? ' = ' + simp : ''}.`
-        : `On met au dénominateur ${d2} : ${n1}/${d1} = ${n1 * k}/${d2}, puis ${n1 * k}/${d2} + ${n2}/${d2} = ${numSum}/${d2}${g > 1 ? ' = ' + simp : ''}.`
+      exp: explain(ctx.lang, 'frac5_2', { k, d2, n1, n2, numSum, g, simp, d1 })
     };
   }
   if (kind === 2) {
@@ -144,7 +143,7 @@ export function gFrac5(_level, ctx) {
       tag: en ? 'Simplify fraction' : 'Simplifier une fraction',
       choices: strChoices([ok, ...dist], rnd),
       source: '5e-bo2026:rationnels',
-      exp: `On divise le numérateur et le dénominateur par ${g} : (${a}÷${g})/(${b}÷${g}) = ${ok}.`
+      exp: explain(ctx.lang, 'frac5_3', { g, a, b, ok })
     };
   }
   // Nombre premier: a "prolongement possible" of the 2026 5e programme (BO n° 10, Annexe 2), not an objective
@@ -158,11 +157,7 @@ export function gFrac5(_level, ctx) {
     tag: en ? 'Prime numbers' : 'Nombres premiers',
     choices: ynChoices(ctx.lang),
     source: '5e-bo2026:arithmetique',
-    exp: isPrime
-      ? `${n} n'a exactement que deux diviseurs : 1 et ${n}, donc ${n} est premier.`
-      : n === 1
-        ? `1 n'a qu'un seul diviseur (lui-même), il n'est donc pas premier.`
-        : `${n} possède d'autres diviseurs que 1 et ${n}, il n'est donc pas premier.`
+    exp: explain(ctx.lang, 'frac5_4', { isPrime, n })
   };
 }
 
@@ -179,7 +174,7 @@ export function gLit5(_level, ctx) {
       a: a * x + b,
       tag: en ? 'Substitution' : 'Substitution',
       source: '5e-bo2026:litteral',
-      exp: `On remplace x par ${x} : ${a} × ${x} + ${b} = ${a * x} + ${b} = ${a * x + b}.`
+      exp: explain(ctx.lang, 'lit5_1', { x, a, b })
     };
   }
   if (kind === 1) {
@@ -193,7 +188,7 @@ export function gLit5(_level, ctx) {
       tag: en ? 'Simplify expression' : 'Réduire une expression',
       choices: strChoices([ok, ...dist], rnd),
       source: '5e-bo2026:litteral',
-      exp: `On additionne les coefficients de x : (${a} + ${b})x = ${ok}.`
+      exp: explain(ctx.lang, 'lit5_2', { a, b, ok })
     };
   }
   if (kind === 2) {
@@ -207,7 +202,7 @@ export function gLit5(_level, ctx) {
       tag: en ? 'Distributivity' : 'Distributivité',
       choices: strChoices([ok, ...dist], rnd),
       source: '5e-bo2026:litteral',
-      exp: `Distributivité : ${k}(x + ${a}) = ${k} × x + ${k} × ${a} = ${ok}.`
+      exp: explain(ctx.lang, 'lit5_3', { k, a, ok })
     };
   }
   // Tester une égalité ax + b = c pour x = v
@@ -222,7 +217,7 @@ export function gLit5(_level, ctx) {
     tag: en ? 'Test equality' : "Tester une égalité",
     choices: ynChoices(ctx.lang),
     source: '5e-bo2026:litteral',
-    exp: `Membre de gauche : ${a} × ${xTest} + ${b} = ${lhs}. ${truth ? `Comme ${lhs} = ${c}, l'égalité est vraie.` : `Comme ${lhs} ≠ ${c}, l'égalité est fausse.`}`
+    exp: explain(ctx.lang, 'lit5_4', { a, xTest, b, lhs, truth, c })
   };
 }
 
@@ -243,7 +238,7 @@ export function gOgd5(_level, ctx) {
       a: realM,
       tag: en ? 'Scale' : 'Échelles',
       source: '5e-bo2026:prop',
-      exp: `1 cm représente ${e} cm = ${e / 100} m, donc ${cm} cm représentent ${cm} × ${e / 100} = ${realM} m.`
+      exp: explain(ctx.lang, 'ogd5_1', { e, cm, realM })
     };
   }
   if (kind === 1) {
@@ -258,7 +253,7 @@ export function gOgd5(_level, ctx) {
       a: m,
       tag: en ? 'Mean' : 'Moyenne',
       source: '5e-bo2026:stats',
-      exp: `Somme = ${vals.reduce((s, v) => s + v, 0)}, divisée par 4 valeurs : ${4 * m} ÷ 4 = ${m}.`
+      exp: explain(ctx.lang, 'ogd5_2', { vals, m })
     };
   }
   if (kind === 2) {
@@ -273,7 +268,7 @@ export function gOgd5(_level, ctx) {
       a: comp,
       tag: en ? 'Complementary event' : 'Événement contraire',
       source: '5e-bo2026:proba',
-      exp: `La somme des probabilités vaut 1 : P(non A) = 1 − ${fr(p)} = ${fr(comp)}.`
+      exp: explain(ctx.lang, 'ogd5_3', { p, comp })
     };
   }
   // Pourcentage d'une proportion : k sur total en %
@@ -286,7 +281,7 @@ export function gOgd5(_level, ctx) {
     a: pct,
     tag: en ? 'Percentages' : 'Pourcentages',
     source: '5e-bo2026:prop',
-    exp: `${k}/${tot} = ${pct}/100 = ${pct} %.`
+    exp: explain(ctx.lang, 'ogd5_4', { k, tot, pct })
   };
 }
 
@@ -306,7 +301,7 @@ export function gGeom5(_level, ctx) {
       tag: en ? 'Angle sum 180°' : 'Somme des angles',
       svg: svgTriangleAngles(a1, a2, ['A', 'B', 'C']),
       source: '5e-bo2026:angles-tri',
-      exp: `Dans un triangle, la somme des angles vaut 180° : A = 180 − (${a1} + ${a2}) = 180 − ${a1 + a2} = ${a3}°.`
+      exp: explain(ctx.lang, 'geom5_1', { a1, a2, a3 })
     };
   }
   if (kind === 1) {
@@ -323,7 +318,7 @@ export function gGeom5(_level, ctx) {
       tag: en ? 'Triangle inequality' : 'Inégalité triangulaire',
       choices: ynChoices(ctx.lang),
       source: '5e-bo2026:angles-tri',
-      exp: `Plus grand côté : ${sides[2]}. Somme des deux autres : ${sides[0]} + ${sides[1]} = ${sides[0] + sides[1]}. ${ok ? `Comme ${sides[2]} < ${sides[0] + sides[1]}, le triangle existe.` : `Comme ${sides[2]} ≥ ${sides[0] + sides[1]}, le triangle n'existe pas.`}`
+      exp: explain(ctx.lang, 'geom5_2', { sides, ok })
     };
   }
   if (kind === 2) {
@@ -336,7 +331,7 @@ export function gGeom5(_level, ctx) {
         okEn: 'O is the midpoint of [AA′]',
         dFr: ['A est le milieu de [OA′]', 'OA = 2 × OA′', '(OA) ⊥ (OA′)'],
         dEn: ['A is the midpoint of [OA′]', 'OA = 2 × OA′', '(OA) ⊥ (OA′)'],
-        exp: 'Par définition de la symétrie centrale de centre O, O est le milieu de [AA′].'
+        exp: 'geom5_3'
       },
       {
         fr: 'La symétrie centrale correspond à un demi-tour de…',
@@ -345,7 +340,7 @@ export function gGeom5(_level, ctx) {
         okEn: '180° around the centre',
         dFr: ['90° autour du centre', '360° autour du centre', 'un pliage selon un axe'],
         dEn: ['90° around the centre', '360° around the centre', 'a fold along an axis'],
-        exp: 'Une symétrie centrale de centre O est un demi-tour (180°) autour de O.'
+        exp: 'geom5_4'
       }
     ];
     const q = pick(qs, rnd);
@@ -355,7 +350,7 @@ export function gGeom5(_level, ctx) {
       tag: en ? 'Central symmetry' : 'Symétrie centrale',
       choices: strChoices(en ? [q.okEn, ...q.dEn] : [q.okFr, ...q.dFr], rnd),
       source: '5e-bo2026:sym-centrale',
-      exp: q.exp
+      exp: explain(ctx.lang, q.exp)
     };
   }
   if (kind === 3) {
@@ -368,7 +363,7 @@ export function gGeom5(_level, ctx) {
         okEn: 'bisect each other',
         dFr: ['sont toujours perpendiculaires', 'ont toujours la même longueur', 'sont parallèles'],
         dEn: ['are always perpendicular', 'are always equal', 'are parallel'],
-        exp: 'Les diagonales d’un parallélogramme se coupent toujours en leur milieu (centre de symétrie).'
+        exp: 'geom5_6'
       },
       {
         fr: "Un parallélogramme qui a un angle droit est un…",
@@ -377,7 +372,7 @@ export function gGeom5(_level, ctx) {
         okEn: 'Rectangle',
         dFr: ['Losange', 'Pentagone', 'Triangle'],
         dEn: ['Rhombus', 'Pentagon', 'Triangle'],
-        exp: 'Un parallélogramme possédant un angle droit a ses 4 angles droits : c’est un rectangle.'
+        exp: 'geom5_7'
       },
       {
         fr: 'Un parallélogramme dont les diagonales sont perpendiculaires est un…',
@@ -386,7 +381,7 @@ export function gGeom5(_level, ctx) {
         okEn: 'Rhombus',
         dFr: ['Rectangle', 'Pentagone', 'Hexagone'],
         dEn: ['Rectangle', 'Pentagon', 'Hexagon'],
-        exp: 'Un parallélogramme dont les diagonales sont perpendiculaires est un losange.'
+        exp: 'geom5_8'
       }
     ];
     const q = pick(qs, rnd);
@@ -397,7 +392,7 @@ export function gGeom5(_level, ctx) {
       svg: svgParallelogram(['A', 'B', 'C', 'D'], true),
       choices: strChoices(en ? [q.okEn, ...q.dEn] : [q.okFr, ...q.dFr], rnd),
       source: '5e-bo2026:parallelogramme',
-      exp: q.exp
+      exp: explain(ctx.lang, q.exp)
     };
   }
   // Aire du parallélogramme / triangle ou volume d'un prisme droit
@@ -410,7 +405,7 @@ export function gGeom5(_level, ctx) {
       tag: en ? 'Parallelogram area' : 'Aire',
       svg: svgParallelogram(['A', 'B', 'C', 'D'], false),
       source: '5e-bo2026:mes-solides',
-      exp: `Aire du parallélogramme = base × hauteur = ${b} × ${h} = ${b * h} cm².`
+      exp: explain(ctx.lang, 'geom5_10', { b, h })
     };
   }
   const baseA = rint(6, 25, rnd), h = rint(3, 12, rnd);
@@ -419,7 +414,7 @@ export function gGeom5(_level, ctx) {
     a: baseA * h,
     tag: en ? 'Prism volume' : 'Volume prisme',
     source: '5e-bo2026:mes-solides',
-    exp: `Volume d’un prisme droit = Aire de la base × hauteur = ${baseA} × ${h} = ${baseA * h} cm³.`
+    exp: explain(ctx.lang, 'geom5_11', { baseA, h })
   };
 }
 
@@ -437,8 +432,6 @@ export function gAlgo5(_level, ctx) {
     a: ans,
     tag: en ? 'Conditionals' : 'Si… alors… sinon',
     source: '5e-bo2026:algo',
-    exp: x > thr
-      ? `Comme ${x} > ${thr}, on exécute la branche « alors » : 2 × ${x} = ${ans}.`
-      : `Comme ${x} ≤ ${thr}, on exécute la branche « sinon » : ${x} + ${add} = ${ans}.`
+    exp: explain(ctx.lang, 'algo5_1', { x, thr, ans, add })
   };
 }
