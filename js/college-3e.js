@@ -276,7 +276,7 @@ export function gThal3(_level, ctx) {
           : `(MN)//(BC) : AM=${am}, AB=${ab}, MN=${mn}. BC = ?`,
         a: bc,
         tag: en ? 'Thales theorem' : 'Théorème de Thalès',
-        svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: String(mn), bc: '?' }),
+        svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: String(mn), bc: '?' }, ctx.lang),
         source: '3e-bo2020:thales',
         exp: explain(ctx.lang, 'thal3_1', { am, ab, mn, k, bc })
       };
@@ -287,7 +287,7 @@ export function gThal3(_level, ctx) {
         : `(MN)//(BC) : AM=${am}, AB=${ab}, BC=${bc}. MN = ?`,
       a: mn,
       tag: en ? 'Thales theorem' : 'Théorème de Thalès',
-      svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: '?', bc: String(bc) }),
+      svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: '?', bc: String(bc) }, ctx.lang),
       source: '3e-bo2020:thales',
       exp: explain(ctx.lang, 'thal3_2', { am, ab, bc, k, mn })
     };
@@ -304,7 +304,7 @@ export function gThal3(_level, ctx) {
         : `AM=${am}, AB=${ab}, AN=${an}, AC=${ac} (alignés). (MN)//(BC) ?`,
       a: ok ? (en ? 'Yes' : 'Oui') : (en ? 'No' : 'Non'),
       tag: en ? 'Converse of Thales' : 'Réciproque de Thalès',
-      svg: svgThales('classic', { am: String(am), ab: String(ab) }),
+      svg: svgThales('classic', { am: String(am), ab: String(ab) }, ctx.lang),
       choices: ynChoices(ctx.lang),
       source: '3e-bo2020:thales',
       exp: explain(ctx.lang, 'thal3_3', { am, ab, k, an, ac, ok })
@@ -319,7 +319,7 @@ export function gThal3(_level, ctx) {
     t: en ? `Right at A: AB=${a}, AC=${b}, BC=${c}. ${fn}(C) = ?` : `Rectangle en A : AB=${a}, AC=${b}, BC=${c}. ${fn}(C) = ?`,
     a: ok,
     tag: en ? 'Trigonometry' : 'Trigonométrie',
-    svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2),
+    svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2, ctx.lang),
     choices: strChoices(all, rnd),
     source: '3e-bo2020:trigo',
     exp: explain(ctx.lang, 'thal3_4', { fn, ok })

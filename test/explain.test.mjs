@@ -49,3 +49,23 @@ test('every French explanation is still French', () => {
   }
   assert.ok(seen > 300, `the French detector matched only ${seen} French explanations`);
 });
+
+/** French words of the figure descriptions read by screen readers. */
+const FRENCH_FIG = /Cercle|disque|passant|Polygone|côtés|Quadrilatère|Parallélogramme|Triangle rectangle|d'angles|Configuration|avec|\b(aigu|droit|obtus|plat)\b/;
+
+test('English figures carry an English aria-label', () => {
+  let figures = 0;
+  for (const grade of Object.keys(GRADE_MODES)) {
+    for (const mode of GRADE_MODES[grade]) {
+      const random = mulberry32(grade.charCodeAt(0) * 11 + mode.length);
+      for (let i = 0; i < 300; i++) {
+        const q = generateQuestion(1 + (i % 6), { grade, mode, lang: 'en', age: 13, diff: 'moyen', random });
+        if (!q.svg) continue;
+        figures++;
+        const label = /aria-label="([^"]*)"/.exec(q.svg)[1];
+        assert.ok(!FRENCH_FIG.test(label), `French aria-label in English (${grade}/${mode}): ${label}`);
+      }
+    }
+  }
+  assert.ok(figures > 500, `only ${figures} figures checked`);
+});

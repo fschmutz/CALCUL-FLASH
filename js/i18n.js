@@ -690,3 +690,40 @@ export function explain(lang, key, params) {
   if (e === undefined) throw new Error(`no ${lang} explanation for ${key}`);
   return typeof e === 'function' ? e(params) : e;
 }
+
+/** Screen-reader descriptions of the inline SVG figures (js/geom-svg.js). */
+export const ARIA = {
+  fr: {
+    circle: ({ centre }) => `Cercle de centre ${centre}`,
+    disk: ({ centre, ptName }) => `Cercle et disque de centre ${centre}, point ${ptName}`,
+    circleThrough: ({ centre, p1, p2 }) => `Cercle de centre ${centre} passant par ${p1} et ${p2}`,
+    polygon: ({ sides }) => `Polygone à ${sides} côtés`,
+    quad: ({ name }) => `Quadrilatère ${name}`,
+    triangle: ({ name }) => `Triangle ${name}`,
+    angle: ({ kind }) => `Angle ${kind}`,
+    triangleAngles: ({ name, a1, a2 }) => `Triangle ${name} d'angles ${a1}° et ${a2}°`,
+    parallelogram: ({ name }) => `Parallélogramme ${name}`,
+    rightTriangle: ({ name }) => `Triangle rectangle ${name}`,
+    thales: ({ config }) => `Configuration de Thalès (${config}) avec (MN) // (BC)`
+  },
+  en: {
+    circle: ({ centre }) => `Circle with centre ${centre}`,
+    disk: ({ centre, ptName }) => `Circle and disk with centre ${centre}, point ${ptName}`,
+    circleThrough: ({ centre, p1, p2 }) => `Circle with centre ${centre} through ${p1} and ${p2}`,
+    polygon: ({ sides }) => `Polygon with ${sides} sides`,
+    quad: ({ name }) => `Quadrilateral ${name}`,
+    triangle: ({ name }) => `Triangle ${name}`,
+    angle: ({ kind }) => ({ aigu: 'Acute angle', droit: 'Right angle', obtus: 'Obtuse angle', plat: 'Straight angle' })[kind],
+    triangleAngles: ({ name, a1, a2 }) => `Triangle ${name} with angles ${a1}° and ${a2}°`,
+    parallelogram: ({ name }) => `Parallelogram ${name}`,
+    rightTriangle: ({ name }) => `Right triangle ${name}`,
+    thales: ({ config }) => `Thales configuration (${config === 'papillon' ? 'butterfly' : 'classic'}), (MN) // (BC)`
+  }
+};
+
+/** The figure description `key` in `lang` (French when the language is unknown). */
+export function aria(lang, key, params) {
+  const a = (ARIA[lang] || ARIA.fr)[key];
+  if (a === undefined) throw new Error(`no ${lang} figure description for ${key}`);
+  return a(params);
+}

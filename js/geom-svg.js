@@ -4,6 +4,8 @@
  * so it stays 100% compatible with the strict CSP `style-src 'self'`.
  */
 
+import { aria } from './i18n.js';
+
 const INK = '#1B0F33';
 const ACCENT = '#D91E6B';
 const TEAL = '#0E8A6A';
@@ -79,7 +81,7 @@ function label(x, y, text, color = INK, size = 14, mono = false) {
  * Circle with centre O and highlighted feature:
  * kind: 'rayon' | 'diametre' | 'corde' | 'arc'
  */
-export function svgCircleVocab(kind, pts = { O: 'O', A: 'A', B: 'B', C: 'C', D: 'D' }) {
+export function svgCircleVocab(kind, pts = { O: 'O', A: 'A', B: 'B', C: 'C', D: 'D' }, lang = 'fr') {
   const cx = 120, cy = 66, r = 46;
   const pt = (deg) => {
     const rad = (deg * Math.PI) / 180;
@@ -117,11 +119,11 @@ export function svgCircleVocab(kind, pts = { O: 'O', A: 'A', B: 'B', C: 'C', D: 
     body += label(p1x + 13, p1y + 5, pts.C, ACCENT, 14);
     body += label(p2x - 12, p2y + 9, pts.B, ACCENT, 14);
   }
-  return svgWrap(body, `Cercle de centre ${pts.O}`);
+  return svgWrap(body, aria(lang, 'circle', { centre: pts.O }));
 }
 
 /** Circle showing radius or diameter numeric measurement. */
-export function svgCircleMeasure(mode, valStr, centre = 'O') {
+export function svgCircleMeasure(mode, valStr, centre = 'O', lang = 'fr') {
   const cx = 120, cy = 66, r = 45;
   let body = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${FILL_SOFT}" stroke="${INK}" stroke-width="2.2"/>`;
   body += pointDot(cx, cy, INK, 3);
@@ -135,11 +137,11 @@ export function svgCircleMeasure(mode, valStr, centre = 'O') {
     body += pointDot(cx - r, cy, VIOLET, 3.2) + pointDot(cx + r, cy, VIOLET, 3.2);
     body += label(cx, cy - 13, valStr, VIOLET, 12, true);
   }
-  return svgWrap(body, `Cercle de centre ${centre}`);
+  return svgWrap(body, aria(lang, 'circle', { centre }));
 }
 
 /** Disk vs Circle: point M inside (< r), on (= r), or outside (> r). */
-export function svgDiskPoint(rel, rStr, omStr, centre = 'O', ptName = 'M') {
+export function svgDiskPoint(rel, rStr, omStr, centre = 'O', ptName = 'M', lang = 'fr') {
   const cx = 104, cy = 66, r = 44;
   let mx, my;
   if (rel === 'in') { mx = cx + 22; my = cy - 14; }
@@ -155,11 +157,11 @@ export function svgDiskPoint(rel, rStr, omStr, centre = 'O', ptName = 'M') {
   body += pointDot(mx, my, ACCENT, 4);
   body += label(mx + 11, my - 8, ptName, ACCENT, 14);
   body += label(196, 108, `${centre}${ptName}=${omStr}`, ACCENT, 11, true);
-  return svgWrap(body, `Cercle et disque de centre ${centre}, point ${ptName}`);
+  return svgWrap(body, aria(lang, 'disk', { centre, ptName }));
 }
 
 /** Circle with two points P, N on (C) of centre F (equidistance property). */
-export function svgCircleEquidistant(centre, p1, p2, distStr) {
+export function svgCircleEquidistant(centre, p1, p2, distStr, lang = 'fr') {
   const cx = 120, cy = 66, r = 46;
   const x1 = cx + r * Math.cos(-0.55), y1 = cy + r * Math.sin(-0.55);
   const x2 = cx + r * Math.cos(2.4), y2 = cy + r * Math.sin(2.4);
@@ -173,11 +175,11 @@ export function svgCircleEquidistant(centre, p1, p2, distStr) {
   body += label(x2 - 12, y2 + 7, p2, ACCENT, 14);
   body += label((cx + x1) / 2 + 8, (cy + y1) / 2 + 12, distStr, TEAL, 11, true);
   body += label((cx + x2) / 2 - 10, (cy + y2) / 2 - 10, '?', ACCENT, 13, true);
-  return svgWrap(body, `Cercle de centre ${centre} passant par ${p1} et ${p2}`);
+  return svgWrap(body, aria(lang, 'circleThrough', { centre, p1, p2 }));
 }
 
 /** Regular-ish polygon by side count: 3, 4, 5, 6. */
-export function svgPolygonBySides(sides) {
+export function svgPolygonBySides(sides, lang = 'fr') {
   const cx = 120, cy = 68, r = 46;
   const start = sides === 4 ? -Math.PI / 4 : -Math.PI / 2;
   const pts = [];
@@ -188,14 +190,14 @@ export function svgPolygonBySides(sides) {
   const poly = pts.map(([x, y]) => `${fmt(x)},${fmt(y)}`).join(' ');
   let body = `<polygon points="${poly}" fill="${FILL_SOFT}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
   for (const [x, y] of pts) body += pointDot(x, y, VIOLET, 3.2);
-  return svgWrap(body, `Polygone à ${sides} côtés`);
+  return svgWrap(body, aria(lang, 'polygon', { sides }));
 }
 
 /**
  * Convex quadrilateral labelled with 4 letters in contour order [A, B, C, D],
  * optionally highlighting opposite sides, consecutive sides, a diagonal, or a vertex.
  */
-export function svgQuadContour(letters, highlight = 'none') {
+export function svgQuadContour(letters, highlight = 'none', lang = 'fr') {
   const [A, B, C, D] = letters;
   const pts = [
     [68, 28],   // A (top-left)
@@ -221,7 +223,7 @@ export function svgQuadContour(letters, highlight = 'none') {
     body += pointDot(x, y, INK, 3.2);
     body += label(x + offsets[i][0], y + offsets[i][1], letters[i], INK, 14);
   });
-  return svgWrap(body, `Quadrilatère ${A}${B}${C}${D}`);
+  return svgWrap(body, aria(lang, 'quad', { name: `${A}${B}${C}${D}` }));
 }
 
 /**
@@ -229,7 +231,7 @@ export function svgQuadContour(letters, highlight = 'none') {
  * kind: 'quelconque' | 'equilateral' | 'isocele' | 'rectangle' | 'rectangle_isocele'
  * letters: [A, B, C] where special vertex is index 0 for isocele / rectangle / rectangle_isocele.
  */
-export function svgTriangle(kind, letters = ['A', 'B', 'C']) {
+export function svgTriangle(kind, letters = ['A', 'B', 'C'], lang = 'fr') {
   const [L0, L1, L2] = letters;
   let p0, p1, p2, off0, off1, off2;
   let extras = '';
@@ -271,14 +273,14 @@ export function svgTriangle(kind, letters = ['A', 'B', 'C']) {
     body += pointDot(p[0], p[1], INK, 3);
     body += label(p[0] + o[0], p[1] + o[1], ch, INK, 14);
   }
-  return svgWrap(body, `Triangle ${L0}${L1}${L2}`);
+  return svgWrap(body, aria(lang, 'triangle', { name: `${L0}${L1}${L2}` }));
 }
 
 /**
  * Quadrilatères particuliers with French codages:
  * kind: 'quelconque' | 'losange' | 'rectangle' | 'carre'
  */
-export function svgSpecialQuad(kind, letters = ['A', 'B', 'C', 'D']) {
+export function svgSpecialQuad(kind, letters = ['A', 'B', 'C', 'D'], lang = 'fr') {
   let pts, offs, extras = '';
 
   if (kind === 'carre') {
@@ -315,11 +317,11 @@ export function svgSpecialQuad(kind, letters = ['A', 'B', 'C', 'D']) {
     body += pointDot(x, y, INK, 3);
     body += label(x + offs[i][0], y + offs[i][1], letters[i], INK, 14);
   });
-  return svgWrap(body, `Quadrilatère ${letters.join('')}`);
+  return svgWrap(body, aria(lang, 'quad', { name: letters.join('') }));
 }
 
 /** Angle figure for 6e (aigu, droit, obtus, plat). */
-export function svgAngleKind(kind) {
+export function svgAngleKind(kind, lang = 'fr') {
   const vx = 104, vy = 98, len = 76;
   let deg = 48;
   if (kind === 'droit') deg = 90;
@@ -338,11 +340,11 @@ export function svgAngleKind(kind) {
     body += `<path d="M ${fmt(vx + ar)} ${vy} A ${ar} ${ar} 0 0 0 ${fmt(ax)} ${fmt(ay)}" fill="none" stroke="${ACCENT}" stroke-width="2.8"/>`;
   }
   body += pointDot(vx, vy, ACCENT, 3.5);
-  return svgWrap(body, `Angle ${kind}`);
+  return svgWrap(body, aria(lang, 'angle', { kind }));
 }
 
 /** 5e triangle with two given angles and one unknown angle `?`. */
-export function svgTriangleAngles(a1, a2, letters = ['A', 'B', 'C']) {
+export function svgTriangleAngles(a1, a2, letters = ['A', 'B', 'C'], lang = 'fr') {
   const [L0, L1, L2] = letters;
   const p0 = [118, 22], p1 = [48, 108], p2 = [194, 108];
   let body = `<polygon points="${p0[0]},${p0[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}" fill="${FILL_SOFT}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -353,11 +355,11 @@ export function svgTriangleAngles(a1, a2, letters = ['A', 'B', 'C']) {
   body += label(p1[0] + 28, p1[1] - 12, `${a1}°`, TEAL, 12, true);
   body += label(p2[0] - 32, p2[1] - 12, `${a2}°`, VIOLET, 12, true);
   body += label(p0[0], p0[1] + 24, '?', ACCENT, 14, true);
-  return svgWrap(body, `Triangle ${L0}${L1}${L2} d'angles ${a1}° et ${a2}°`);
+  return svgWrap(body, aria(lang, 'triangleAngles', { name: `${L0}${L1}${L2}`, a1, a2 }));
 }
 
 /** 5e parallelogram with opposite-side codages and optional diagonal centre O. */
-export function svgParallelogram(letters = ['A', 'B', 'C', 'D'], showDiag = false) {
+export function svgParallelogram(letters = ['A', 'B', 'C', 'D'], showDiag = false, lang = 'fr') {
   const pts = [[76, 28], [192, 28], [164, 104], [48, 104]];
   const offs = [[-12, -6], [12, -6], [12, 7], [-12, 7]];
   const poly = pts.map(([x, y]) => `${x},${y}`).join(' ');
@@ -376,11 +378,11 @@ export function svgParallelogram(letters = ['A', 'B', 'C', 'D'], showDiag = fals
     body += pointDot(x, y, INK, 3);
     body += label(x + offs[i][0], y + offs[i][1], letters[i], INK, 13);
   });
-  return svgWrap(body, `Parallélogramme ${letters.join('')}`);
+  return svgWrap(body, aria(lang, 'parallelogram', { name: letters.join('') }));
 }
 
 /** 4e/3e right triangle for Pythagoras and Trigonometry (right angle at L0). */
-export function svgRightTriangleSides(lblLeg1, lblLeg2, lblHyp, letters = ['A', 'B', 'C'], markAngleAt = -1) {
+export function svgRightTriangleSides(lblLeg1, lblLeg2, lblHyp, letters = ['A', 'B', 'C'], markAngleAt = -1, lang = 'fr') {
   const [L0, L1, L2] = letters;
   const p0 = [68, 106], p1 = [68, 24], p2 = [188, 106];
   let body = `<polygon points="${p0[0]},${p0[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}" fill="${FILL_SOFT}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
@@ -395,11 +397,11 @@ export function svgRightTriangleSides(lblLeg1, lblLeg2, lblHyp, letters = ['A', 
   body += label(p0[0] - 22, (p0[1] + p1[1]) / 2, lblLeg1, lblLeg1 === '?' ? ACCENT : TEAL, 12, true);
   body += label((p0[0] + p2[0]) / 2, p0[1] + 14, lblLeg2, lblLeg2 === '?' ? ACCENT : TEAL, 12, true);
   body += label((p1[0] + p2[0]) / 2 + 16, (p1[1] + p2[1]) / 2 - 10, lblHyp, lblHyp === '?' ? ACCENT : VIOLET, 12, true);
-  return svgWrap(body, `Triangle rectangle ${L0}${L1}${L2}`);
+  return svgWrap(body, aria(lang, 'rightTriangle', { name: `${L0}${L1}${L2}` }));
 }
 
 /** 3e Thalès configuration ('classic' or 'papillon') with parallel line codage. */
-export function svgThales(config = 'classic', labels = { am: '', ab: '', mn: '', bc: '' }) {
+export function svgThales(config = 'classic', labels = { am: '', ab: '', mn: '', bc: '' }, lang = 'fr') {
   let body = '';
   if (config === 'classic') {
     const A = [120, 18], B = [46, 114], C = [194, 114];
@@ -433,6 +435,6 @@ export function svgThales(config = 'classic', labels = { am: '', ab: '', mn: '',
     if (labels.mn) body += label(120, 13, labels.mn, labels.mn === '?' ? ACCENT : TEAL, 11, true);
     if (labels.bc) body += label(120, 123, labels.bc, labels.bc === '?' ? ACCENT : VIOLET, 11, true);
   }
-  return svgWrap(body, `Configuration de Thalès (${config}) avec (MN) // (BC)`);
+  return svgWrap(body, aria(lang, 'thales', { config }));
 }
 
