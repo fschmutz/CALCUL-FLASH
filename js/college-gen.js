@@ -820,14 +820,14 @@ export function gOgd4(_level, ctx) {
     // Vitesse moyenne v = d / t
     const v = pick([30, 40, 50, 60, 75, 80, 90, 100, 120], rnd);
     const t = pick([0.5, 1.5, 2, 2.5, 3, 4], rnd);
-    const d = Math.round(v * t);
+    const d = v * t; // t is a multiple of 0,5 h, so d is exact (37,5 km for 75 km/h × 0,5 h)
     if (rnd() < 0.5) {
       return {
-        t: en ? `${d} km in ${fr(t)} h. Average speed (km/h)?` : `${d} km en ${fr(t)} h. Vitesse moyenne (km/h) ?`,
+        t: en ? `${fr(d)} km in ${fr(t)} h. Average speed (km/h)?` : `${fr(d)} km en ${fr(t)} h. Vitesse moyenne (km/h) ?`,
         a: v,
         tag: en ? 'Speed' : 'Vitesse moyenne',
         source: '4e-bo2020:prop-vitesse',
-        exp: `v = d ÷ t = ${d} ÷ ${fr(t)} = ${v} km/h.`
+        exp: `v = d ÷ t = ${fr(d)} ÷ ${fr(t)} = ${v} km/h.`
       };
     }
     return {
@@ -835,7 +835,7 @@ export function gOgd4(_level, ctx) {
       a: d,
       tag: en ? 'Distance' : 'Vitesse moyenne',
       source: '4e-bo2020:prop-vitesse',
-      exp: `d = v × t = ${v} × ${fr(t)} = ${d} km.`
+      exp: `d = v × t = ${v} × ${fr(t)} = ${fr(d)} km.`
     };
   }
   if (kind === 1) {
