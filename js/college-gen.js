@@ -602,8 +602,8 @@ export function gGeom5(_level, ctx) {
         en: 'A parallelogram with one right angle is a…',
         okFr: 'Rectangle',
         okEn: 'Rectangle',
-        dFr: ['Losange', 'Trapèze', 'Triangle'],
-        dEn: ['Rhombus', 'Trapezoid', 'Triangle'],
+        dFr: ['Losange', 'Pentagone', 'Triangle'],
+        dEn: ['Rhombus', 'Pentagon', 'Triangle'],
         exp: 'Un parallélogramme possédant un angle droit a ses 4 angles droits : c’est un rectangle.'
       },
       {
@@ -611,8 +611,8 @@ export function gGeom5(_level, ctx) {
         en: 'A parallelogram with perpendicular diagonals is a…',
         okFr: 'Losange',
         okEn: 'Rhombus',
-        dFr: ['Rectangle', 'Trapèze', 'Hexagone'],
-        dEn: ['Rectangle', 'Trapezoid', 'Hexagon'],
+        dFr: ['Rectangle', 'Pentagone', 'Hexagone'],
+        dEn: ['Rectangle', 'Pentagon', 'Hexagon'],
         exp: 'Un parallélogramme dont les diagonales sont perpendiculaires est un losange.'
       }
     ];
