@@ -1428,7 +1428,7 @@ export function gGeom3(_level, ctx) {
     const k = pick([2, 3, -2, -3, 0.5], rnd);
     if (rnd() < 0.55) {
       const area = rint(4, 20, rnd);
-      const res = Math.round(area * k * k * 100) / 100;
+      const res = area * k * k; // k ∈ {±2, ±3, 0,5}: exact, fr() trims float noise
       return {
         t: en ? `Homothety k = ${fr(k)} on area ${area} cm². New area?` : `Homothétie k = ${fr(k)} d'une aire de ${area} cm². Nouvelle aire ?`,
         a: res,
@@ -1439,7 +1439,7 @@ export function gGeom3(_level, ctx) {
     }
     const vol = pick([8, 16, 24, 10, 5], rnd);
     const kAbs = Math.abs(k);
-    const res = Math.round(vol * kAbs * kAbs * kAbs * 100) / 100;
+    const res = vol * kAbs ** 3; // 5 × 0,5³ = 0,625, never rounded to 0,63
     return {
       t: en ? `Homothety k = ${fr(k)} on volume ${vol} cm³. New volume?` : `Homothétie k = ${fr(k)} d'un volume de ${vol} cm³. Nouveau volume ?`,
       a: res,

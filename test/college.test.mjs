@@ -167,3 +167,13 @@ test('4e speeds: the distance in the prompt is the exact v × t, never rounded',
     if (m) assert.ok(Math.abs(num(m[1]) * num(m[2]) - q.a) < 1e-9, `${q.t} -> ${q.a}`);
   }
 });
+
+test('3e homothety: new area / volume is exact (k² and |k|³), never rounded', () => {
+  for (const q of sample('3e', 'geom3')) {
+    const m = /^Homothétie k = (-?[\d,]+) d'(?:une aire|un volume) de (\d+) cm([²³])/.exec(q.t);
+    if (!m) continue;
+    const k = Math.abs(num(m[1]));
+    const want = num(m[2]) * (m[3] === '²' ? k ** 2 : k ** 3);
+    assert.ok(Math.abs(want - q.a) < 1e-9, `${q.t} -> ${q.a}, want ${want}`);
+  }
+});
