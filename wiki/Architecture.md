@@ -13,11 +13,11 @@ js/copy-6e.js       French / English wording of the 6e families
 js/gen-6e-div.js    6e division (vocabulaire, critères, division euclidienne)
 js/gen-6e-geom.js   6e geometry (cercles, polygones, triangles, quadrilatères)
 js/college-gen.js   collège family table (prop6 + 5e/4e/3e), one module per grade below
-js/college-6e.js … college-3e.js   chapter generators with French explanations
+js/college-6e.js … college-3e.js   chapter generators; explanations (FR/EN) live in js/i18n.js EXP
 js/college-util.js  collège helpers (signs, fractions, powers, choices)
 js/geom-svg.js      CSP-safe inline SVG figures & French geometry codages
 js/fx.js            canvas fireworks
-js/i18n.js          EN / FR
+js/i18n.js          EN / FR: UI strings (STR) and recap explanations (EXP)
 js/version.js       APP_VERSION
 sw.js               cache flash-v6; version.json is never precached
 wiki/               source of truth → GitHub wiki via scripts/wiki-sync.sh

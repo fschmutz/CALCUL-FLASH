@@ -1,8 +1,9 @@
-/** 3e chapters (BO n° 31 du 30 juillet 2020 and Repères annuels, BO n° 22 du 29 mai 2019). Every item carries `source` and a step-by-step French `exp`. No DOM. */
+/** 3e chapters (BO n° 31 du 30 juillet 2020 and Repères annuels, BO n° 22 du 29 mai 2019). Every item carries `source` and a step-by-step `exp`, worded in js/i18n.js (EXP). No DOM. */
 
 import { svgRightTriangleSides, svgThales } from './geom-svg.js';
 import { fr, rint, pick, shuffle } from './gen-util.js';
 import { strChoices, ynChoices, sgn, par, sup } from './college-util.js';
+import { explain } from './i18n.js';
 
 /* ============================================================================
  * 3e — Cycle 4 (BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
@@ -32,7 +33,7 @@ export function gArith3(_level, ctx) {
       tag: en ? 'Prime factorization' : 'Facteurs premiers',
       choices: strChoices([ok, ...dist], rnd),
       source: '3e-bo2020:arithmetique',
-      exp: `Tous les facteurs doivent être premiers : ${n} = ${ok}.`
+      exp: explain(ctx.lang, 'arith3_1', { n, ok })
     };
   }
   if (kind === 1) {
@@ -46,7 +47,7 @@ export function gArith3(_level, ctx) {
       a: g,
       tag: en ? 'GCD' : 'PGCD',
       source: '3e-bo2020:arithmetique',
-      exp: `${a} = ${g} × ${p} et ${b} = ${g} × ${q} avec ${p} et ${q} premiers entre eux, donc PGCD(${a} ; ${b}) = ${g}.`
+      exp: explain(ctx.lang, 'arith3_2', { a, g, p, b, q })
     };
   }
   if (kind === 2) {
@@ -58,7 +59,7 @@ export function gArith3(_level, ctx) {
         a: r,
         tag: en ? 'Square root' : 'Racine carrée',
         source: '3e-bo2020:racines',
-        exp: `Comme ${r} ≥ 0 et ${r}² = ${r * r}, on a √${r * r} = ${r}.`
+        exp: explain(ctx.lang, 'arith3_3', { r })
       };
     }
     const r2 = rint(2, 10, rnd);
@@ -67,7 +68,7 @@ export function gArith3(_level, ctx) {
       a: r + r2,
       tag: en ? 'Square roots' : 'Racines carrées',
       source: '3e-bo2020:racines',
-      exp: `√${r * r} = ${r} et √${r2 * r2} = ${r2}, donc ${r} + ${r2} = ${r + r2}.`
+      exp: explain(ctx.lang, 'arith3_4', { r, r2 })
     };
   }
   // Puissances d'exposants relatifs : (10^a)^b ou 10^a / 10^b
@@ -82,7 +83,7 @@ export function gArith3(_level, ctx) {
     tag: en ? 'Power quotient' : 'Puissances',
     choices: strChoices([ok, ...dist.slice(0, 3)], rnd),
     source: '3e-bo2020:racines',
-    exp: `10ᵃ / 10ᵇ = 10ᵃ⁻ᵇ, donc 10${sup(a)} / 10${sup(b)} = 10${sup(diff)}.`
+    exp: explain(ctx.lang, 'arith3_5', { a, b, diff })
   };
 }
 
@@ -102,7 +103,7 @@ export function gLit3(_level, ctx) {
       tag: en ? 'Difference of squares' : 'Identité remarquable',
       choices: strChoices([ok, ...dist], rnd),
       source: '3e-bo2020:identites',
-      exp: `a² − b² = (a − b)(a + b) avec a = x et b = ${b} : x² − ${b * b} = ${ok}.`
+      exp: explain(ctx.lang, 'lit3_1', { b, ok })
     };
   }
   if (kind === 1) {
@@ -120,7 +121,7 @@ export function gLit3(_level, ctx) {
       tag: en ? 'Zero-product equation' : 'Équation produit nul',
       choices: strChoices([ans, ...dist], rnd),
       source: '3e-bo2020:equations',
-      exp: `Un produit est nul si l'un des facteurs est nul : x − ${a} = 0 ⇒ x = ${a}, ou x + ${b} = 0 ⇒ x = −${b}.`
+      exp: explain(ctx.lang, 'lit3_2', { a, b })
     };
   }
   if (kind === 2) {
@@ -136,7 +137,7 @@ export function gLit3(_level, ctx) {
         tag: en ? 'Equation x² = a' : 'Équation x² = a',
         choices: strChoices([ans, ...dist], rnd),
         source: '3e-bo2020:equations',
-        exp: `Comme ${r * r} > 0, l'équation x² = ${r * r} admet deux solutions opposées : √${r * r} = ${r} et −${r}.`
+        exp: explain(ctx.lang, 'lit3_3', { r })
       };
     }
     const neg = -rint(4, 36, rnd);
@@ -149,7 +150,7 @@ export function gLit3(_level, ctx) {
       tag: en ? 'Equation x² = a' : 'Équation x² = a',
       choices: strChoices([ans, ...dist], rnd),
       source: '3e-bo2020:equations',
-      exp: `Un carré est toujours positif ou nul, donc x² = ${sgn(neg)} n'a aucune solution réelle.`
+      exp: explain(ctx.lang, 'lit3_4', { neg })
     };
   }
   // Inéquation du 1er degré (attention au changement de sens si division par négatif !)
@@ -170,9 +171,7 @@ export function gLit3(_level, ctx) {
     tag: en ? 'Inequality' : 'Inéquation',
     choices: strChoices([ok, ...dist.slice(0, 3)], rnd),
     source: '3e-bo2020:inequations',
-    exp: flip
-      ? `On divise par ${sgn(a)} < 0, donc on inverse le sens de l'inégalité : ${ok}.`
-      : `On divise par ${a} > 0, le sens est conservé : ${ok}.`
+    exp: explain(ctx.lang, 'lit3_5', { flip, a, ok })
   };
 }
 
@@ -193,7 +192,7 @@ export function gFonc3(_level, ctx) {
       a: y,
       tag: en ? 'Affine function' : 'Fonction affine',
       source: '3e-bo2020:fonctions',
-      exp: `f(${sgn(x)}) = ${sgn(a)} × ${par(x)} ${bStr} = ${sgn(a * x)} ${bStr} = ${sgn(y)}.`
+      exp: explain(ctx.lang, 'fonc3_1', { x, a, bStr, y })
     };
   }
   if (kind === 1) {
@@ -208,7 +207,7 @@ export function gFonc3(_level, ctx) {
       a: x,
       tag: en ? 'Pre-image' : 'Antécédent',
       source: '3e-bo2020:fonctions',
-      exp: `On résout ${a}x${bStr} = ${sgn(y)} ⇒ ${a}x = ${sgn(y - b)} ⇒ x = ${sgn(x)}.`
+      exp: explain(ctx.lang, 'fonc3_2', { a, bStr, y, b, x })
     };
   }
   if (kind === 2) {
@@ -223,7 +222,7 @@ export function gFonc3(_level, ctx) {
       a: coeff,
       tag: en ? 'Percent change' : 'Évolution en %',
       source: '3e-bo2020:evolution',
-      exp: `Coefficient = 1 ${up ? '+' : '−'} ${pct}/100 = 1 ${up ? '+' : '−'} ${fr(pct / 100)} = ${fr(coeff)}.`
+      exp: explain(ctx.lang, 'fonc3_3', { up, pct, coeff })
     };
   }
   // Étendue statistique (pad) ou probabilité à deux épreuves (choix)
@@ -237,13 +236,13 @@ export function gFonc3(_level, ctx) {
       a: span,
       tag: en ? 'Range' : 'Étendue',
       source: '3e-bo2020:stats-proba',
-      exp: `Étendue = max − min = ${hi} − ${lo} = ${span}.`
+      exp: explain(ctx.lang, 'fonc3_4', { hi, lo, span })
     };
   }
   const cases = [
-    { fr: '2 lancers de pièce : probabilité de 2 fois Pile ?', en: '2 coin flips: probability of 2 Heads?', ok: '1/4', dist: ['1/2', '1/3', '3/4'], exp: '4 issues équiprobables (PP, PF, FP, FF), 1 favorable : 1/4.' },
-    { fr: '2 dés à 6 faces : probabilité d’un double 6 ?', en: '2 six-sided dice: probability of double 6?', ok: '1/36', dist: ['1/12', '2/36', '1/6'], exp: '6 × 6 = 36 issues équiprobables, 1 seule donne (6 ; 6) : 1/36.' },
-    { fr: '2 lancers de pièce : probabilité d’au moins un Face ?', en: '2 coin flips: probability of at least one Tail?', ok: '3/4', dist: ['1/2', '1/4', '2/3'], exp: 'Événement contraire de « 2 fois Pile » : 1 − 1/4 = 3/4.' }
+    { fr: '2 lancers de pièce : probabilité de 2 fois Pile ?', en: '2 coin flips: probability of 2 Heads?', ok: '1/4', dist: ['1/2', '1/3', '3/4'], exp: 'fonc3_5' },
+    { fr: '2 dés à 6 faces : probabilité d’un double 6 ?', en: '2 six-sided dice: probability of double 6?', ok: '1/36', dist: ['1/12', '2/36', '1/6'], exp: 'fonc3_6' },
+    { fr: '2 lancers de pièce : probabilité d’au moins un Face ?', en: '2 coin flips: probability of at least one Tail?', ok: '3/4', dist: ['1/2', '1/4', '2/3'], exp: 'fonc3_7' }
   ];
   const c = pick(cases, rnd);
   return {
@@ -252,7 +251,7 @@ export function gFonc3(_level, ctx) {
     tag: en ? 'Two-step probability' : 'Probabilités (2 épreuves)',
     choices: strChoices([c.ok, ...c.dist], rnd),
     source: '3e-bo2020:stats-proba',
-    exp: c.exp
+    exp: explain(ctx.lang, c.exp)
   };
 }
 
@@ -279,7 +278,7 @@ export function gThal3(_level, ctx) {
         tag: en ? 'Thales theorem' : 'Théorème de Thalès',
         svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: String(mn), bc: '?' }),
         source: '3e-bo2020:thales',
-        exp: `Thalès : AM/AB = MN/BC ⇒ ${am}/${ab} = ${mn}/BC ⇒ BC = ${mn} × ${k} = ${bc}.`
+        exp: explain(ctx.lang, 'thal3_1', { am, ab, mn, k, bc })
       };
     }
     return {
@@ -290,7 +289,7 @@ export function gThal3(_level, ctx) {
       tag: en ? 'Thales theorem' : 'Théorème de Thalès',
       svg: svgThales(cfg, { am: String(am), ab: String(ab), mn: '?', bc: String(bc) }),
       source: '3e-bo2020:thales',
-      exp: `Thalès : AM/AB = MN/BC ⇒ ${am}/${ab} = MN/${bc} ⇒ MN = ${bc} ÷ ${k} = ${mn}.`
+      exp: explain(ctx.lang, 'thal3_2', { am, ab, bc, k, mn })
     };
   }
   if (kind === 1) {
@@ -308,7 +307,7 @@ export function gThal3(_level, ctx) {
       svg: svgThales('classic', { am: String(am), ab: String(ab) }),
       choices: ynChoices(ctx.lang),
       source: '3e-bo2020:thales',
-      exp: `AM/AB = ${am}/${ab} = 1/${k} et AN/AC = ${an}/${ac}. ${ok ? `Rapports égaux et points alignés dans le même ordre : (MN) // (BC).` : `Rapports différents : les droites ne sont pas parallèles.`}`
+      exp: explain(ctx.lang, 'thal3_3', { am, ab, k, an, ac, ok })
     };
   }
   // Trigonométrie : sin, cos, tan dans le triangle rectangle (SVG + choix)
@@ -316,11 +315,6 @@ export function gThal3(_level, ctx) {
   const fn = pick(['sin', 'cos', 'tan'], rnd);
   const ok = fn === 'sin' ? `${a}/${c}` : fn === 'cos' ? `${b}/${c}` : `${a}/${b}`;
   const all = [`${a}/${c}`, `${b}/${c}`, `${a}/${b}`, `${b}/${a}`];
-  const formula = fn === 'sin'
-    ? 'sin(C) = opposé / hypoténuse = AB / BC'
-    : fn === 'cos'
-      ? 'cos(C) = adjacent / hypoténuse = AC / BC'
-      : 'tan(C) = opposé / adjacent = AB / AC';
   return {
     t: en ? `Right at A: AB=${a}, AC=${b}, BC=${c}. ${fn}(C) = ?` : `Rectangle en A : AB=${a}, AC=${b}, BC=${c}. ${fn}(C) = ?`,
     a: ok,
@@ -328,7 +322,7 @@ export function gThal3(_level, ctx) {
     svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2),
     choices: strChoices(all, rnd),
     source: '3e-bo2020:trigo',
-    exp: `${formula} = ${ok}.`
+    exp: explain(ctx.lang, 'thal3_4', { fn, ok })
   };
 }
 
@@ -348,7 +342,7 @@ export function gGeom3(_level, ctx) {
         a: res,
         tag: en ? 'Homothety (area)' : 'Homothétie (aires)',
         source: '3e-bo2020:homothetie',
-        exp: `Une homothétie de rapport k multiplie les aires par k² = (${fr(k)})² = ${fr(k * k)} : ${area} × ${fr(k * k)} = ${fr(res)} cm².`
+        exp: explain(ctx.lang, 'geom3_1', { k, area, res })
       };
     }
     const vol = pick([8, 16, 24, 10, 5], rnd);
@@ -359,7 +353,7 @@ export function gGeom3(_level, ctx) {
       a: res,
       tag: en ? 'Homothety (volume)' : 'Homothétie (volumes)',
       source: '3e-bo2020:homothetie',
-      exp: `Les volumes sont multipliés par |k|³ = ${fr(kAbs)}³ = ${fr(kAbs ** 3)} : ${vol} × ${fr(kAbs ** 3)} = ${fr(res)} cm³.`
+      exp: explain(ctx.lang, 'geom3_2', { kAbs, vol, res })
     };
   }
   if (kind === 1) {
@@ -370,14 +364,14 @@ export function gGeom3(_level, ctx) {
         en: 'Surface area of a sphere of radius R is…',
         ok: '4πR²',
         dist: ['2πR', 'πR²', '(4/3)πR³'],
-        exp: "Par formule du cours, l'aire d'une sphère de rayon R vaut 4πR²."
+        exp: 'geom3_3'
       },
       {
         fr: "Le volume d'une boule de rayon R est…",
         en: 'Volume of a ball of radius R is…',
         ok: '(4/3)πR³',
         dist: ['4πR²', '4πR³', '(1/3)πR²h'],
-        exp: "Par formule du cours, le volume d'une boule de rayon R vaut (4/3)πR³."
+        exp: 'geom3_4'
       },
       {
         fr: "La section d'une sphère par un plan est toujours…",
@@ -386,7 +380,7 @@ export function gGeom3(_level, ctx) {
         okEn: 'a circle (or a point)',
         dFr: ['un rectangle', 'un triangle', 'un losange'],
         dEn: ['a rectangle', 'a triangle', 'a rhombus'],
-        exp: "Toute section plane d'une sphère est un cercle (ou un point si le plan est tangent)."
+        exp: 'geom3_5'
       },
       {
         fr: "La section d'un cône parallèlement à sa base est…",
@@ -395,7 +389,7 @@ export function gGeom3(_level, ctx) {
         okEn: 'a scaled-down disk',
         dFr: ['un rectangle', 'un triangle', 'un carré'],
         dEn: ['a rectangle', 'a triangle', 'a square'],
-        exp: "Couper un cône parallèlement à sa base circulaire donne un disque qui est une réduction de la base."
+        exp: 'geom3_6'
       }
     ];
     const q = pick(qs, rnd);
@@ -407,7 +401,7 @@ export function gGeom3(_level, ctx) {
       tag: en ? 'Spheres & sections' : 'Sphère & Sections',
       choices: strChoices([ans, ...dist], rnd),
       source: '3e-bo2020:sphere-sections',
-      exp: q.exp
+      exp: explain(ctx.lang, q.exp)
     };
   }
   // Repérage sur la sphère (latitude / longitude)
@@ -419,7 +413,7 @@ export function gGeom3(_level, ctx) {
       okEn: 'latitude (North / South)',
       dFr: ['longitude (Est / Ouest)', 'altitude', 'abscisse'],
       dEn: ['longitude (East / West)', 'altitude', 'x-coordinate'],
-      exp: 'Les parallèles repèrent la latitude (Nord ou Sud) ; les méridiens repèrent la longitude (Est ou Ouest).'
+      exp: 'geom3_8'
     },
     {
       fr: 'Sur la Terre, le méridien de Greenwich est l’origine des…',
@@ -428,7 +422,7 @@ export function gGeom3(_level, ctx) {
       okEn: 'longitudes (East / West)',
       dFr: ['latitudes (Nord / Sud)', 'altitudes', 'rayons'],
       dEn: ['latitudes (North / South)', 'altitudes', 'radii'],
-      exp: 'La longitude (Est ou Ouest) se mesure à partir du méridien de Greenwich (0°).'
+      exp: 'geom3_9'
     }
   ];
   const q = pick(qs, rnd);
@@ -438,7 +432,7 @@ export function gGeom3(_level, ctx) {
     tag: en ? 'Sphere coordinates' : 'Repérage sur la sphère',
     choices: strChoices(en ? [q.okEn, ...q.dEn] : [q.okFr, ...q.dFr], rnd),
     source: '3e-bo2020:sphere-sections',
-    exp: q.exp
+    exp: explain(ctx.lang, q.exp)
   };
 }
 
@@ -457,6 +451,6 @@ export function gAlgo3(_level, ctx) {
     a: ans,
     tag: en ? 'Calculation program' : 'Programme de calcul',
     source: '3e-bo2020:algo',
-    exp: `Étape 1 : ${x} + ${a} = ${x + a}. Étape 2 : (${x + a})² = ${(x + a) ** 2}. Étape 3 : ${(x + a) ** 2} − ${b} = ${ans}.`
+    exp: explain(ctx.lang, 'algo3_1', { x, a, b, ans })
   };
 }

@@ -1,8 +1,9 @@
-/** 4e chapters (BO n° 31 du 30 juillet 2020 and Repères annuels, BO n° 22 du 29 mai 2019). Every item carries `source` and a step-by-step French `exp`. No DOM. */
+/** 4e chapters (BO n° 31 du 30 juillet 2020 and Repères annuels, BO n° 22 du 29 mai 2019). Every item carries `source` and a step-by-step `exp`, worded in js/i18n.js (EXP). No DOM. */
 
 import { svgRightTriangleSides } from './geom-svg.js';
 import { fr, rint, pick } from './gen-util.js';
 import { strChoices, ynChoices, gcd, rintExcept, distinctByValue, sgn, affine, par, sup } from './college-util.js';
+import { explain } from './i18n.js';
 
 /* ============================================================================
  * 4e — Cycle 4 (BO n° 31 du 30 juillet 2020 & Repères BO n° 22 du 29 mai 2019)
@@ -23,7 +24,7 @@ export function gRel4(_level, ctx) {
         a: a * b,
         tag: en ? 'Signed product' : 'Produit de relatifs',
         source: '4e-bo2020:relatifs',
-        exp: `Règle des signes : ${a * b >= 0 ? 'même signe → produit positif' : 'signes contraires → produit négatif'}. ${par(a)} × ${par(b)} = ${sgn(a * b)}.`
+        exp: explain(ctx.lang, 'rel4_1', { a, b })
       };
     }
     const p = a * b;
@@ -32,7 +33,7 @@ export function gRel4(_level, ctx) {
       a: b,
       tag: en ? 'Signed quotient' : 'Quotient de relatifs',
       source: '4e-bo2020:relatifs',
-      exp: `${par(p)} ÷ ${par(a)} = ${sgn(b)} car ${par(a)} × ${par(b)} = ${sgn(p)}.`
+      exp: explain(ctx.lang, 'rel4_2', { p, a, b })
     };
   }
   if (kind === 1) {
@@ -58,9 +59,7 @@ export function gRel4(_level, ctx) {
       tag: en ? 'Fraction ops' : 'Opérations fractions',
       choices: strChoices([ok, ...distinct], rnd),
       source: '4e-bo2020:fractions',
-      exp: isDiv
-        ? `Diviser par ${n2}/${d2} revient à multiplier par son inverse ${d2}/${n2} : (${n1}×${d2})/(${d1}×${n2}) = ${rn}/${rd} = ${ok}.`
-        : `On multiplie numérateurs entre eux et dénominateurs entre eux : (${n1}×${n2})/(${d1}×${d2}) = ${rn}/${rd} = ${ok}.`
+      exp: explain(ctx.lang, 'rel4_3', { isDiv, n2, d2, n1, d1, rn, rd, ok })
     };
   }
   if (kind === 2) {
@@ -77,7 +76,7 @@ export function gRel4(_level, ctx) {
         tag: en ? 'Powers of 10' : 'Puissances de 10',
         choices: strChoices([ok, ...dist.slice(0, 3)], rnd),
         source: '4e-bo2020:puissances',
-        exp: `10ᵃ × 10ᵇ = 10ᵃ⁺ᵇ, donc 10${sup(m)} × 10${sup(n)} = 10${sup(sum)}.`
+        exp: explain(ctx.lang, 'rel4_4', { m, n, sum })
       };
     }
     const mant = pick([1.5, 2.4, 3.8, 4.5, 6.2, 7.5, 8.9], rnd);
@@ -95,7 +94,7 @@ export function gRel4(_level, ctx) {
       tag: en ? 'Scientific notation' : 'Écriture scientifique',
       choices: strChoices([ok, ...dist.slice(0, 3)], rnd),
       source: '4e-bo2020:puissances',
-      exp: `On écrit un nombre entre 1 et 10 multiplié par une puissance de 10 : ${valStr} = ${ok}.`
+      exp: explain(ctx.lang, 'rel4_5', { valStr, ok })
     };
   }
   // Puissances d'un entier (pad)
@@ -107,7 +106,7 @@ export function gRel4(_level, ctx) {
     a: ans,
     tag: en ? 'Powers' : 'Puissances',
     source: '4e-bo2020:puissances',
-    exp: `${par(base)}${sup(exp)} = ${Array(exp).fill(par(base)).join(' × ')} = ${sgn(ans)}.`
+    exp: explain(ctx.lang, 'rel4_6', { base, exp, ans })
   };
 }
 
@@ -128,7 +127,7 @@ export function gLit4(_level, ctx) {
       a: x,
       tag: en ? 'Linear equation' : 'Équation du 1er degré',
       source: '4e-bo2020:equations',
-      exp: `${a}x = ${sgn(c)} ${b > 0 ? '− ' + b : '+ ' + Math.abs(b)} = ${sgn(c - b)}, donc x = ${sgn(c - b)} ÷ ${a} = ${sgn(x)}.`
+      exp: explain(ctx.lang, 'lit4_1', { a, c, b, x })
     };
   }
   if (kind === 1) {
@@ -143,7 +142,7 @@ export function gLit4(_level, ctx) {
       a: x,
       tag: en ? 'Equation' : 'Équation du 1er degré',
       source: '4e-bo2020:equations',
-      exp: `On regroupe les x : (${a} − ${c})x = ${sgn(d)} − ${b}, soit ${affine(a - c, 0)} = ${sgn(d - b)}, donc x = ${sgn(x)}.`
+      exp: explain(ctx.lang, 'lit4_2', { a, c, d, b, x })
     };
   }
   if (kind === 2) {
@@ -161,7 +160,7 @@ export function gLit4(_level, ctx) {
       tag: en ? 'Double expansion' : 'Double distributivité',
       choices: strChoices([ok, ...dist], rnd),
       source: '4e-bo2020:litteral',
-      exp: `(x + ${a})(x + ${b}) = x² + ${b}x + ${a}x + ${a * b} = ${ok}.`
+      exp: explain(ctx.lang, 'lit4_3', { a, b, ok })
     };
   }
   // Factorisation par facteur commun
@@ -174,7 +173,7 @@ export function gLit4(_level, ctx) {
     tag: en ? 'Factoring' : 'Factorisation',
     choices: strChoices([ok, ...dist], rnd),
     source: '4e-bo2020:litteral',
-    exp: `Facteur commun ${k} : ${k}x + ${k * a} = ${k} × x + ${k} × ${a} = ${ok}.`
+    exp: explain(ctx.lang, 'lit4_4', { k, a, ok })
   };
 }
 
@@ -194,7 +193,7 @@ export function gOgd4(_level, ctx) {
         a: v,
         tag: en ? 'Speed' : 'Vitesse moyenne',
         source: '4e-bo2020:prop-vitesse',
-        exp: `v = d ÷ t = ${fr(d)} ÷ ${fr(t)} = ${v} km/h.`
+        exp: explain(ctx.lang, 'ogd4_1', { d, t, v })
       };
     }
     return {
@@ -202,7 +201,7 @@ export function gOgd4(_level, ctx) {
       a: d,
       tag: en ? 'Distance' : 'Vitesse moyenne',
       source: '4e-bo2020:prop-vitesse',
-      exp: `d = v × t = ${v} × ${fr(t)} = ${fr(d)} km.`
+      exp: explain(ctx.lang, 'ogd4_2', { v, t, d })
     };
   }
   if (kind === 1) {
@@ -215,7 +214,7 @@ export function gOgd4(_level, ctx) {
         a: kmh,
         tag: en ? 'Speed conversion' : 'Conversion vitesse',
         source: '4e-bo2020:prop-vitesse',
-        exp: `1 m/s = 3,6 km/h, donc ${ms} × 3,6 = ${kmh} km/h.`
+        exp: explain(ctx.lang, 'ogd4_3', { ms, kmh })
       };
     }
     return {
@@ -223,7 +222,7 @@ export function gOgd4(_level, ctx) {
       a: ms,
       tag: en ? 'Speed conversion' : 'Conversion vitesse',
       source: '4e-bo2020:prop-vitesse',
-      exp: `Pour passer de km/h en m/s, on divise par 3,6 : ${kmh} ÷ 3,6 = ${ms} m/s.`
+      exp: explain(ctx.lang, 'ogd4_4', { kmh, ms })
     };
   }
   if (kind === 2) {
@@ -240,7 +239,7 @@ export function gOgd4(_level, ctx) {
       a: med,
       tag: en ? 'Median' : 'Médiane',
       source: '4e-bo2020:stats',
-      exp: `On range dans l'ordre croissant : ${sorted.join(' < ')}. La valeur centrale (3e sur 5) est ${med}.`
+      exp: explain(ctx.lang, 'ogd4_5', { sorted, med })
     };
   }
   // Probabilité événements incompatibles P(A ou B) = P(A) + P(B)
@@ -254,7 +253,7 @@ export function gOgd4(_level, ctx) {
     a: sum,
     tag: en ? 'Probability' : 'Probabilités',
     source: '4e-bo2020:proba',
-    exp: `A et B sont incompatibles, donc P(A ou B) = P(A) + P(B) = ${fr(p1)} + ${fr(p2)} = ${fr(sum)}.`
+    exp: explain(ctx.lang, 'ogd4_6', { p1, p2, sum })
   };
 }
 
@@ -276,7 +275,7 @@ export function gPyth4(_level, ctx) {
       tag: en ? 'Pythagoras' : 'Théorème de Pythagore',
       svg: svgRightTriangleSides(String(a), String(b), '?', ['A', 'B', 'C']),
       source: '4e-bo2020:pythagore',
-      exp: `Pythagore : BC² = AB² + AC² = ${a}² + ${b}² = ${a * a} + ${b * b} = ${c * c}, donc BC = √${c * c} = ${c}.`
+      exp: explain(ctx.lang, 'pyth4_1', { a, b, c })
     };
   }
   if (kind === 1) {
@@ -288,7 +287,7 @@ export function gPyth4(_level, ctx) {
       tag: en ? 'Pythagoras' : 'Théorème de Pythagore',
       svg: svgRightTriangleSides(String(a), '?', String(c), ['A', 'B', 'C']),
       source: '4e-bo2020:pythagore',
-      exp: `Pythagore : AC² = BC² − AB² = ${c}² − ${a}² = ${c * c} − ${a * a} = ${b * b}, donc AC = √${b * b} = ${b}.`
+      exp: explain(ctx.lang, 'pyth4_2', { c, a, b })
     };
   }
   if (kind === 2) {
@@ -304,7 +303,7 @@ export function gPyth4(_level, ctx) {
       tag: en ? 'Converse of Pythagoras' : 'Réciproque de Pythagore',
       choices: ynChoices(ctx.lang),
       source: '4e-bo2020:pythagore',
-      exp: `${c}² = ${c * c} et ${a}² + ${b}² = ${a * a + b * b}. ${isRight ? `Ils sont égaux : d'après la réciproque de Pythagore, il est rectangle.` : `Ils sont différents : d'après la contraposée, il n'est pas rectangle.`}`
+      exp: explain(ctx.lang, 'pyth4_3', { c, a, b, isRight })
     };
   }
   // Cosinus d'un angle aigu dans un triangle rectangle (SVG + choix)
@@ -318,7 +317,7 @@ export function gPyth4(_level, ctx) {
     svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2),
     choices: strChoices([ok, ...dist], rnd),
     source: '4e-bo2020:cosinus',
-    exp: `cos(C) = côté adjacent / hypoténuse = AC / BC = ${b}/${c}.`
+    exp: explain(ctx.lang, 'pyth4_4', { b, c })
   };
 }
 
@@ -337,7 +336,7 @@ export function gGeom4(_level, ctx) {
       a: vol,
       tag: en ? 'Pyramid volume' : 'Volume pyramide',
       source: '4e-bo2020:solides',
-      exp: `Volume d'une pyramide = (Aire de la base × hauteur) ÷ 3 = (${b} × ${h}) ÷ 3 = ${vol} cm³.`
+      exp: explain(ctx.lang, 'geom4_1', { b, h, vol })
     };
   }
   if (kind === 1) {
@@ -350,7 +349,7 @@ export function gGeom4(_level, ctx) {
         okEn: 'Translation',
         dFr: ['La rotation', 'La symétrie axiale', "L'homothétie"],
         dEn: ['Rotation', 'Axial symmetry', 'Homothety'],
-        exp: 'Une translation fait glisser tous les points selon une même direction, un même sens et une même longueur.'
+        exp: 'geom4_2'
       },
       {
         fr: 'Une rotation est définie par un centre, un angle et…',
@@ -359,7 +358,7 @@ export function gGeom4(_level, ctx) {
         okEn: 'a direction (clockwise or counter-clockwise)',
         dFr: ['un axe de pliage', 'un rapport de réduction', 'une hauteur'],
         dEn: ['a mirror line', 'a scale factor', 'a height'],
-        exp: 'Une rotation nécessite un centre, un angle et un sens de rotation.'
+        exp: 'geom4_3'
       }
     ];
     const q = pick(qs, rnd);
@@ -369,7 +368,7 @@ export function gGeom4(_level, ctx) {
       tag: en ? 'Transformations' : 'Transformations',
       choices: strChoices(en ? [q.okEn, ...q.dEn] : [q.okFr, ...q.dFr], rnd),
       source: '4e-bo2020:transformations',
-      exp: q.exp
+      exp: explain(ctx.lang, q.exp)
     };
   }
   // Agrandissement / réduction : effet sur les longueurs
@@ -381,7 +380,7 @@ export function gGeom4(_level, ctx) {
     a: res,
     tag: en ? 'Scaling' : 'Agrandissement-réduction',
     source: '4e-bo2020:transformations',
-    exp: `Les longueurs sont multipliées par le rapport k : ${len} × ${fr(k)} = ${fr(res)} cm.`
+    exp: explain(ctx.lang, 'geom4_5', { len, k, res })
   };
 }
 
@@ -403,7 +402,7 @@ export function gAlgo4(_level, ctx) {
       a: ans,
       tag: en ? 'Accumulator loop' : 'Boucle & accumulateur',
       source: '4e-bo2020:algo',
-      exp: `On part de ${s0} et on ajoute ${Array.from({ length: n }, (_, i) => i + 1).join(' + ')} = ${sum}, d'où s = ${ans}.`
+      exp: explain(ctx.lang, 'algo4_1', { s0, n, sum, ans })
     };
   }
   if (kind === 1) {
@@ -419,7 +418,7 @@ export function gAlgo4(_level, ctx) {
       a: ans,
       tag: en ? 'Repeat loop' : 'Boucle répétée',
       source: '4e-bo2020:algo',
-      exp: `On multiplie ${p0} par ${m} exactement ${n} fois : ${p0} × ${m}${sup(n)} = ${ans}.`
+      exp: explain(ctx.lang, 'algo4_2', { p0, m, n, ans })
     };
   }
   if (kind === 2) {
@@ -437,9 +436,7 @@ export function gAlgo4(_level, ctx) {
       a: ans,
       tag: en ? 'Conditional' : 'Instruction conditionnelle',
       source: '4e-bo2020:algo',
-      exp: cond
-        ? `Comme ${x0} ≥ ${k}, on applique 2 × ${x0} − ${a} = ${ans}.`
-        : `Comme ${x0} < ${k}, on applique 3 × ${x0} + ${b} = ${ans}.`
+      exp: explain(ctx.lang, 'algo4_3', { cond, x0, k, a, ans, b })
     };
   }
   // Scratch-style polygon perimeter / total rotation
@@ -453,6 +450,6 @@ export function gAlgo4(_level, ctx) {
     a: ans,
     tag: en ? 'Scratch loop' : 'Boucle Scratch',
     source: '4e-bo2020:algo',
-    exp: `Le lutin avance ${sides} fois de ${step} pas : ${sides} × ${step} = ${ans}.`
+    exp: explain(ctx.lang, 'algo4_4', { sides, step, ans })
   };
 }
