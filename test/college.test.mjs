@@ -150,3 +150,20 @@ test('mix mode stays strictly inside the chosen grade level', () => {
     assert.equal(seen.size, allowed.size, `${grade} mix missed modes`);
   }
 });
+
+/** Every question of one grade/mode, over many seeds and all levels. */
+function* sample(grade, mode, n = 3000, lang = 'fr') {
+  const random = mulberry32(grade.charCodeAt(0) * 977 + mode.length * 13 + n);
+  for (let i = 0; i < n; i++) {
+    yield generateQuestion(1 + (i % 6), { mode, grade, age: 13, diff: 'moyen', lang, random });
+  }
+}
+
+test('4e speeds: the distance in the prompt is the exact v × t, never rounded', () => {
+  for (const q of sample('4e', 'ogd4')) {
+    let m = /^([\d,]+) km en ([\d,]+) h\. Vitesse/.exec(q.t);
+    if (m) assert.ok(Math.abs(num(m[1]) / num(m[2]) - q.a) < 1e-9, `${q.t} -> ${q.a}`);
+    m = /^Vitesse (\d+) km\/h pendant ([\d,]+) h/.exec(q.t);
+    if (m) assert.ok(Math.abs(num(m[1]) * num(m[2]) - q.a) < 1e-9, `${q.t} -> ${q.a}`);
+  }
+});
