@@ -194,3 +194,10 @@ test('fraction answers: exactly one choice has the value of the answer, and no "
     }
   }
 });
+
+test('4e equations are written in standard notation (no "1x", no "+ −n")', () => {
+  for (const q of sample('4e', 'lit4')) {
+    assert.ok(!/(^|[^\d])1x/.test(q.t), `"1x" in ${q.t}`);
+    assert.ok(!/\+ [−-]/.test(q.t), `"+ −" in ${q.t}`);
+  }
+});
