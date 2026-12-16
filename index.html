@@ -116,17 +116,16 @@
   </section>
 
   <section class="panel hide" id="setup">
-    <p class="eyebrow" id="setup1">1 — Choisis ton entraînement</p>
-    <div class="chips" id="modes">
-      <button type="button" class="chip" data-mode="tables" aria-pressed="true"><span id="mTables">Tables ×</span><small id="mTablesH">jusqu'à 12, et divisions</small></button>
-      <button type="button" class="chip" data-mode="addsub" aria-pressed="false"><span id="mAddsub">Additions éclair</span><small id="mAddsubH">+ et − avec retenues</small></button>
-      <button type="button" class="chip" data-mode="comp" aria-pressed="false"><span id="mComp">Compléments</span><small id="mCompH">à 100 et à 1000</small></button>
-      <button type="button" class="chip" data-mode="deci" aria-pressed="false"><span id="mDeci">Décimaux</span><small id="mDeciH">×10, ×0,1, rangs, virgules, euros</small></button>
-      <button type="button" class="chip" data-mode="frac" aria-pressed="false"><span id="mFrac">Fractions &amp; %</span><small id="mFracH">3/4 de 40, 25 % de 60</small></button>
-      <button type="button" class="chip" data-mode="mes" aria-pressed="false"><span id="mMes">Mesures</span><small id="mMesH">m, kg, L, €, durées, aires</small></button>
-      <button type="button" class="chip wide" data-mode="malin" aria-pressed="false"><span id="mMalin">Calcul malin</span><small id="mMalinH">× 5, × 9, × 11, × 25, carrés, doubles</small></button>
-      <button type="button" class="chip wide" data-mode="mix" aria-pressed="false"><span id="mMix">Mélange total</span><small id="mMixH">les 7 familles, sans prévenir</small></button>
+    <p class="eyebrow" id="gradeEyebrow">0 — Classe (collège)</p>
+    <div class="row-4" id="grades" role="group" aria-label="Classe">
+      <button type="button" class="chip" data-grade="6e" aria-pressed="true">6e</button>
+      <button type="button" class="chip" data-grade="5e" aria-pressed="false">5e</button>
+      <button type="button" class="chip" data-grade="4e" aria-pressed="false">4e</button>
+      <button type="button" class="chip" data-grade="3e" aria-pressed="false">3e</button>
     </div>
+
+    <p class="eyebrow spaced" id="setup1">1 — Choisis ton entraînement</p>
+    <div class="chips" id="modes"></div>
 
     <p class="eyebrow spaced" id="diffEyebrow">2 — Niveau de difficulté</p>
     <div class="chips" id="diffs">
@@ -159,6 +158,7 @@
     </div>
     <div class="question" id="qcard">
       <div class="q-tag" id="qtag">Tables</div>
+      <div class="q-fig hide" id="qfig"></div>
       <div class="q-text" id="qtext">7 × 8</div>
     </div>
     <div class="answer empty" id="ans">Tape ta réponse</div>
