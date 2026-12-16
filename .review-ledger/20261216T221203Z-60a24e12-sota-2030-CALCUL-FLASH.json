@@ -1,0 +1,56 @@
+{
+ "ts": "2026-12-16T22:12:03Z",
+ "skill": "sota-2030",
+ "session": "60a24e12-22be-4f8b-8ce7-2509d36fe731",
+ "verdict": "findings-open",
+ "findings_open": 3,
+ "report": "/home/fschmutz/.cache/claude-scratch/r672-branches-ezcdx1lo/A/_patches/CALCUL-FLASH-review.md",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "0becbe07982eab9ac5e92850716244da2a84a41d",
+   "to": "f17ee0e35c242367c3baf9a287edfbf594f523fe",
+   "commits": [
+    {
+     "sha": "295c73325c4fc2a3296d39f7c0d8ca3c1326d42b",
+     "patch_id": "8c57f65806998356fda3eba0bed39870b593df88"
+    },
+    {
+     "sha": "0c810d2a7045e6a85b5e797cdc2864f867d8a91a",
+     "patch_id": "43c3f8542593f0fc132f868cae01a64c71248de7"
+    },
+    {
+     "sha": "920fc9e0f6e4e28370ed787e9f58ea58beb31add",
+     "patch_id": "6f9e53705317ce14b2c5acc0ec864b40dba20add"
+    },
+    {
+     "sha": "83061dcb1a03276167e1fde36219ba4411c468c8",
+     "patch_id": "082c6435eea7cb9b6d635dbae07771dbf0395210"
+    },
+    {
+     "sha": "48dee20701364f2bcd72dee272e77f83690bf752",
+     "patch_id": "2ce3276f1033e38a0d1575f4133f7b4dad9d4022"
+    },
+    {
+     "sha": "3788e184562c8f534f7244b2357ef5e9c1a7648c",
+     "patch_id": "d599a553bbb2222f3dfda50a98d8c565aedc1f9e"
+    },
+    {
+     "sha": "0388e63c7030be85798ce7765ff715d68e38431c",
+     "patch_id": "bb6f14b70981ba1ec87eeb5210cc2a09a3aff227"
+    },
+    {
+     "sha": "aca6bbb4a07a08008018ddf53eea0d723ad09aa1",
+     "patch_id": "32113deca744682976cb9166209f1a223ed23092"
+    },
+    {
+     "sha": "f17ee0e35c242367c3baf9a287edfbf594f523fe",
+     "patch_id": "3fb27f66d7d9ad252722b838e215aba2752b9c6f"
+    }
+   ]
+  }
+ ]
+}
