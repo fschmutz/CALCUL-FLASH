@@ -6,7 +6,7 @@ PRs welcome. The game must stay in the tab. Do not add analytics, CDNs, or a bac
 
 ```bash
 python3 -m http.server 8080
-node --test test/generate.test.mjs
+npm test            # node --test test/*.test.mjs (generate, college, sources, sw)
 ```
 
 ## Layout
