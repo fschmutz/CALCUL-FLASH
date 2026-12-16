@@ -81,6 +81,13 @@ function sgn(n) {
   return n < 0 ? '−' + Math.abs(n) : String(n);
 }
 
+/** cx + d in standard notation: "x" for 1x, "− 7" for + −7, no "+ 0". */
+function affine(c, d) {
+  const lin = c === 1 ? 'x' : c === -1 ? '−x' : `${sgn(c)}x`;
+  if (d === 0) return lin;
+  return d > 0 ? `${lin} + ${d}` : `${lin} − ${Math.abs(d)}`;
+}
+
 function par(n) {
   return n < 0 ? `(−${Math.abs(n)})` : String(n);
 }
@@ -798,11 +805,11 @@ export function gLit4(_level, ctx) {
     const b = rint(1, 12, rnd);
     const d = (a - c) * x + b;
     return {
-      t: en ? `Solve ${a}x + ${b} = ${c}x + ${sgn(d)}. x = ?` : `Résoudre ${a}x + ${b} = ${c}x + ${sgn(d)}. x = ?`,
+      t: en ? `Solve ${a}x + ${b} = ${affine(c, d)}. x = ?` : `Résoudre ${a}x + ${b} = ${affine(c, d)}. x = ?`,
       a: x,
       tag: en ? 'Equation' : 'Équation du 1er degré',
       source: '4e-bo2020:equations',
-      exp: `On regroupe les x : (${a} − ${c})x = ${sgn(d)} − ${b}, soit ${a - c}x = ${sgn(d - b)}, donc x = ${sgn(x)}.`
+      exp: `On regroupe les x : (${a} − ${c})x = ${sgn(d)} − ${b}, soit ${affine(a - c, 0)} = ${sgn(d - b)}, donc x = ${sgn(x)}.`
     };
   }
   if (kind === 2) {
@@ -1078,7 +1085,7 @@ export function gAlgo4(_level, ctx) {
       a: ans,
       tag: en ? 'Repeat loop' : 'Boucle répétée',
       source: '4e-bo2020:algo',
-      exp: `On multiplie ${p0} par ${m} exactement ${n} fois : ${p0} × ${m}^${n} = ${ans}.`
+      exp: `On multiplie ${p0} par ${m} exactement ${n} fois : ${p0} × ${m}${sup(n)} = ${ans}.`
     };
   }
   if (kind === 2) {
