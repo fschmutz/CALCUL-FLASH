@@ -38,7 +38,7 @@ function gGeomCircle(tier, ctx) {
       t,
       a: opts[feat],
       tag: C.geomCircleTag,
-      svg: svgCircleVocab(feat, pts),
+      svg: svgCircleVocab(feat, pts, ctx.lang),
       choices: strChoices([opts.rayon, opts.diametre, opts.corde, opts.arc], rnd),
       source: '6e-dec2026:geom-circle'
     };
@@ -71,7 +71,7 @@ function gGeomCircle(tier, ctx) {
         t: C.geomRadiusToDiam(fr(r)),
         a: Math.round(r * 2 * 100) / 100,
         tag: C.geomCircleTag,
-        svg: svgCircleMeasure('r', fr(r) + ' cm'),
+        svg: svgCircleMeasure('r', fr(r) + ' cm', 'O', ctx.lang),
         source: '6e-dec2026:geom-circle'
       };
     }
@@ -80,7 +80,7 @@ function gGeomCircle(tier, ctx) {
       t: C.geomDiamToRadius(fr(d)),
       a: d / 2,
       tag: C.geomCircleTag,
-      svg: svgCircleMeasure('d', fr(d) + ' cm'),
+      svg: svgCircleMeasure('d', fr(d) + ' cm', 'O', ctx.lang),
       source: '6e-dec2026:geom-circle'
     };
   }
@@ -112,7 +112,7 @@ function gGeomCircle(tier, ctx) {
         t: C.geomEquiDirect(p1, p2, centre, fr(r)),
         a: r,
         tag: C.geomCircleTag,
-        svg: svgCircleEquidistant(centre, p1, p2, fr(r) + ' cm'),
+        svg: svgCircleEquidistant(centre, p1, p2, fr(r) + ' cm', ctx.lang),
         source: '6e-dec2026:geom-circle'
       };
     }
@@ -139,7 +139,7 @@ function gGeomCircle(tier, ctx) {
     t: C.geomDiskPrompt(fr(r), fr(om)),
     a: O[rel],
     tag: C.geomCircleTag,
-    svg: svgDiskPoint(rel, fr(r), fr(om)),
+    svg: svgDiskPoint(rel, fr(r), fr(om), 'O', 'M', ctx.lang),
     choices: strChoices([O.in, O.on, O.out], rnd),
     source: '6e-dec2026:geom-circle'
   };
@@ -169,7 +169,7 @@ function gGeomPolygon(_tier, ctx) {
       t: withFig ? C.geomPolyFigPrompt : C.geomPolyCountPrompt(sides),
       a: N[sides],
       tag: C.geomPolyTag,
-      svg: withFig ? svgPolygonBySides(sides) : undefined,
+      svg: withFig ? svgPolygonBySides(sides, ctx.lang) : undefined,
       choices: strChoices([N[3], N[4], N[5], N[6]], rnd),
       source: '6e-dec2026:geom-polygon'
     };
@@ -185,7 +185,7 @@ function gGeomPolygon(_tier, ctx) {
         t: C.geomQuadPairPrompt('[AD]', '[BC]'),
         a: V.opp,
         tag: C.geomPolyTag,
-        svg: svgQuadContour(letters, 'opposite'),
+        svg: svgQuadContour(letters, 'opposite', ctx.lang),
         choices: strChoices([V.opp, V.cons, V.diags], rnd),
         source: '6e-dec2026:geom-polygon'
       };
@@ -195,7 +195,7 @@ function gGeomPolygon(_tier, ctx) {
         t: C.geomQuadPairPrompt('[AB]', '[BC]'),
         a: V.cons,
         tag: C.geomPolyTag,
-        svg: svgQuadContour(letters, 'consecutive'),
+        svg: svgQuadContour(letters, 'consecutive', ctx.lang),
         choices: strChoices([V.opp, V.cons, V.diags], rnd),
         source: '6e-dec2026:geom-polygon'
       };
@@ -204,7 +204,7 @@ function gGeomPolygon(_tier, ctx) {
       t: C.geomQuadDiagPrompt('[AC]'),
       a: V.diag,
       tag: C.geomPolyTag,
-      svg: svgQuadContour(letters, 'diagonal'),
+      svg: svgQuadContour(letters, 'diagonal', ctx.lang),
       choices: strChoices([V.diag, V.side, V.vertex, V.radius], rnd),
       source: '6e-dec2026:geom-polygon'
     };
@@ -222,7 +222,7 @@ function gGeomPolygon(_tier, ctx) {
       t: C.geomContourPick,
       a: good,
       tag: C.geomPolyTag,
-      svg: svgQuadContour(L4, 'none'),
+      svg: svgQuadContour(L4, 'none', ctx.lang),
       choices: strChoices([good, ...bads], rnd),
       source: '6e-dec2026:geom-polygon'
     };
@@ -233,7 +233,7 @@ function gGeomPolygon(_tier, ctx) {
     t: C.geomContourYN(candidate),
     a: ok ? C.yes : C.no,
     tag: C.geomPolyTag,
-    svg: svgQuadContour(L4, 'none'),
+    svg: svgQuadContour(L4, 'none', ctx.lang),
     choices: ynChoices(C),
     source: '6e-dec2026:geom-polygon'
   };
@@ -299,7 +299,7 @@ function gGeomTriangle(_tier, ctx) {
       t: C.geomTriNaturePrompt,
       a: N[target],
       tag: C.geomTriTag,
-      svg: svgTriangle(target, letters),
+      svg: svgTriangle(target, letters, ctx.lang),
       choices: strChoices([N[target], ...others.map((k) => N[k])], rnd),
       source: '6e-dec2026:geom-triangle'
     };
@@ -313,7 +313,7 @@ function gGeomTriangle(_tier, ctx) {
       t: C.geomIsoApex,
       a: letters[0],
       tag: C.geomTriTag,
-      svg: svgTriangle('isocele', letters),
+      svg: svgTriangle('isocele', letters, ctx.lang),
       choices: strChoices(letters.slice(), rnd),
       source: '6e-dec2026:geom-triangle'
     };
@@ -326,7 +326,7 @@ function gGeomTriangle(_tier, ctx) {
       t: C.geomIsoBase,
       a: base,
       tag: C.geomTriTag,
-      svg: svgTriangle('isocele', letters),
+      svg: svgTriangle('isocele', letters, ctx.lang),
       choices: strChoices([base, `[${apex}${b1}]`, `[${apex}${b2}]`], rnd),
       source: '6e-dec2026:geom-triangle'
     };
@@ -337,7 +337,7 @@ function gGeomTriangle(_tier, ctx) {
     t: C.geomRightAt,
     a: letters[0],
     tag: C.geomTriTag,
-    svg: svgTriangle(shape, letters),
+    svg: svgTriangle(shape, letters, ctx.lang),
     choices: strChoices(letters.slice(), rnd),
     source: '6e-dec2026:geom-triangle'
   };
@@ -357,7 +357,7 @@ function gGeomQuad(_tier, ctx) {
       t: C.geomQuadNaturePrompt,
       a: N[target],
       tag: C.geomQuadTag,
-      svg: svgSpecialQuad(target, letters),
+      svg: svgSpecialQuad(target, letters, ctx.lang),
       choices: strChoices(all, rnd),
       source: '6e-dec2026:geom-quad'
     };

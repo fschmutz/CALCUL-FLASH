@@ -273,7 +273,7 @@ export function gPyth4(_level, ctx) {
       t: en ? `Right triangle at A: AB = ${a}, AC = ${b}. BC = ?` : `Triangle rectangle en A : AB = ${a}, AC = ${b}. BC = ?`,
       a: c,
       tag: en ? 'Pythagoras' : 'Théorème de Pythagore',
-      svg: svgRightTriangleSides(String(a), String(b), '?', ['A', 'B', 'C']),
+      svg: svgRightTriangleSides(String(a), String(b), '?', ['A', 'B', 'C'], -1, ctx.lang),
       source: '4e-bo2020:pythagore',
       exp: explain(ctx.lang, 'pyth4_1', { a, b, c })
     };
@@ -285,7 +285,7 @@ export function gPyth4(_level, ctx) {
       t: en ? `Right triangle at A: AB = ${a}, BC = ${c}. AC = ?` : `Triangle rectangle en A : AB = ${a}, BC = ${c}. AC = ?`,
       a: b,
       tag: en ? 'Pythagoras' : 'Théorème de Pythagore',
-      svg: svgRightTriangleSides(String(a), '?', String(c), ['A', 'B', 'C']),
+      svg: svgRightTriangleSides(String(a), '?', String(c), ['A', 'B', 'C'], -1, ctx.lang),
       source: '4e-bo2020:pythagore',
       exp: explain(ctx.lang, 'pyth4_2', { c, a, b })
     };
@@ -314,7 +314,7 @@ export function gPyth4(_level, ctx) {
     t: en ? `Right at A: AB=${a}, AC=${b}, BC=${c}. cos(C) = ?` : `Rectangle en A : AB=${a}, AC=${b}, BC=${c}. cos(C) = ?`,
     a: ok,
     tag: en ? 'Cosine' : 'Cosinus',
-    svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2),
+    svg: svgRightTriangleSides(String(a), String(b), String(c), ['A', 'B', 'C'], 2, ctx.lang),
     choices: strChoices([ok, ...dist], rnd),
     source: '4e-bo2020:cosinus',
     exp: explain(ctx.lang, 'pyth4_4', { b, c })

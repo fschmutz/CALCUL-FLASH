@@ -70,7 +70,7 @@ export function gProp6(_level, ctx) {
         t: en ? 'What type of angle is this?' : 'Quelle est la nature de cet angle ?',
         a: M[kind],
         tag: en ? 'Angles' : 'Angles',
-        svg: svgAngleKind(kind),
+        svg: svgAngleKind(kind, ctx.lang),
         choices: strChoices([M.aigu, M.droit, M.obtus, M.plat], rnd),
         source: '6e-bo2025:angles-sym',
         exp: explain(ctx.lang, 'prop6_angle', { kind })
