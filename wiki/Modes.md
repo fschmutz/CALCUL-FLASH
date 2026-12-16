@@ -181,7 +181,7 @@ Completes the 6e Cycle 3 programme: proportionality (`k×`, règle de trois, per
 ## 5ème (Cycle 4 — BO n° 10 du 5 mars 2026, nouveau programme rentrée 2026–2027)
 
 - **`rel5`** — Relatifs & priorités: comparing & adding/subtracting signed integers, distances on a number line, operator precedence (×/÷ before +/−, parentheses).
-- **`frac5`** — Fractions & arithmétique: simplifying & adding/subtracting fractions (multiple denominators), proportions, prime numbers ≤ 30, prime decomposition.
+- **`frac5`** — Fractions & arithmétique: simplifying & adding/subtracting fractions (multiple denominators), proportions, prime numbers (a "prolongement possible" of the 2026 programme, not an objective), prime decomposition.
 - **`lit5`** — Calcul littéral: writing expressions (`3 × x → 3x`), substituting values, reducing `ax + bx`, testing equalities.
 - **`ogd5`** — Données, proportionnalité & probas: map scales (`1/k`), percentage ratios, arithmetic mean, simple probabilities.
 - **`geom5`** — Angles, triangles, parallélogrammes & solides: `180°` angle sum (inline SVG), triangle inequality, central symmetry, parallelograms (inline SVG), triangle/parallelogram/disk areas, prism & cylinder volumes.
