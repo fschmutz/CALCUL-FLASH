@@ -11,9 +11,14 @@ npm test            # node --test test/*.test.mjs (generate, college, sources, s
 
 ## Layout
 
-- `js/generate.js` — question families (tables, +/−, complements, decimals, fractions, measures, calcul malin)
+- `js/generate.js` — router (`generateQuestion`) and the 6e families (tables, +/−, complements, decimals, fractions, measures, calcul malin)
+- `js/gen-6e-div.js`, `js/gen-6e-geom.js` — 6e division and geometry; wording in `js/copy-6e.js`, helpers in `js/gen-util.js`
+- `js/college-gen.js` — collège family table; one module per grade (`js/college-6e.js` … `js/college-3e.js`) and `js/college-util.js`
+- `js/sources.js` — BO references and source tag registry; `js/geom-svg.js` — inline SVG figures
 - `js/fx.js` — canvas fireworks / stars / confetti
 - `js/app.js` — round loop, pad, records, version check
 - `wiki/` — source of truth for the GitHub wiki (do not edit pages in the wiki UI; this folder overwrites them)
+
+A new `js/*.js` module must be listed in `SHELL` in `sw.js` (`test/sw.test.mjs` fails otherwise).
 
 If you change the live app, bump `APP_VERSION` in `js/version.js` **and** `CACHE` in `sw.js` together, and `version.json`.

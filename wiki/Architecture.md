@@ -8,7 +8,13 @@ css/                arcade UI (Bungee, Fredoka, DM Mono)
 js/app.js           round loop, level picker (6e–3e), pad, tap choices, inline SVG figures, recap explanations, records
 js/generate.js      6e–3e generator router + mix per level
 js/sources.js       official 2026–2027 BO registry & source-to-level mapping
-js/college-gen.js   parameterized 6e ext + 5e/4e/3e chapter generators with French explanations
+js/gen-util.js      shared helpers: fr(), seeded picks, difficulty tiers
+js/copy-6e.js       French / English wording of the 6e families
+js/gen-6e-div.js    6e division (vocabulaire, critères, division euclidienne)
+js/gen-6e-geom.js   6e geometry (cercles, polygones, triangles, quadrilatères)
+js/college-gen.js   collège family table (prop6 + 5e/4e/3e), one module per grade below
+js/college-6e.js … college-3e.js   chapter generators with French explanations
+js/college-util.js  collège helpers (signs, fractions, powers, choices)
 js/geom-svg.js      CSP-safe inline SVG figures & French geometry codages
 js/fx.js            canvas fireworks
 js/i18n.js          EN / FR
