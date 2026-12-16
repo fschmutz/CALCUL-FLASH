@@ -374,7 +374,7 @@ export function gFrac5(_level, ctx) {
       exp: `On divise le numérateur et le dénominateur par ${g} : (${a}÷${g})/(${b}÷${g}) = ${ok}.`
     };
   }
-  // Nombres premiers <= 30 (BO 5e)
+  // Nombre premier: a "prolongement possible" of the 2026 5e programme (BO n° 10, Annexe 2), not an objective
   const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29];
   const composites = [1, 4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25, 26, 27, 28, 30];
   const isPrime = rnd() < 0.5;

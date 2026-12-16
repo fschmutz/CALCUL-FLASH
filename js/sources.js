@@ -1,7 +1,10 @@
 /**
  * Official French collège mathematics programme registry (school year 2026–2027).
  * Maps every generator source tag to its exact grade level, Bulletin officiel reference,
- * domain, and programme line (attendu).
+ * domain, and a short paraphrase of the programme line (attendu), not a verbatim quote.
+ * 6e and 5e references were checked against the BO PDFs (BO 16/2025 Art. 3, BO 10/2026 Art. 3
+ * and Annexe 2). In the 2026 cycle 4 programme, prime numbers are only a "prolongement possible"
+ * in 5e, and the triangle inequality is not a 5e objective.
  */
 
 export const GRADES = ['6e', '5e', '4e', '3e'];
@@ -203,7 +206,7 @@ export const SOURCES = Object.freeze({
     level: '5e',
     bo: BO_REFS['5e'].id,
     domain: 'Nombres et calculs',
-    attendu: 'Nombres premiers inférieurs à 30, diviseurs et multiples'
+    attendu: 'Multiples et diviseurs, critères de divisibilité par 3 et par 9 (nombre premier : prolongement possible du programme)'
   },
   '5e-bo2026:litteral': {
     level: '5e',
@@ -233,7 +236,7 @@ export const SOURCES = Object.freeze({
     level: '5e',
     bo: BO_REFS['5e'].id,
     domain: 'Espace et géométrie',
-    attendu: 'Angles et triangles : somme des angles (180°), inégalité triangulaire, alternes-internes'
+    attendu: 'Angles et triangles : somme des angles (180°), construire un triangle à partir de données partielles, alternes-internes'
   },
   '5e-bo2026:sym-centrale': {
     level: '5e',
