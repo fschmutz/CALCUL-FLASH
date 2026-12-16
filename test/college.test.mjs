@@ -201,3 +201,12 @@ test('4e equations are written in standard notation (no "1x", no "+ −n")', () 
     assert.ok(!/\+ [−-]/.test(q.t), `"+ −" in ${q.t}`);
   }
 });
+
+test('5e parallelogram nature: no distractor that is also true (a parallelogram is a trapèze)', () => {
+  for (const lang of ['fr', 'en']) {
+    for (const q of sample('5e', 'geom5', 3000, lang)) {
+      if (!/parallélogramme (qui|dont)|parallelogram with/i.test(q.t)) continue;
+      for (const c of q.choices) assert.ok(!/^(Trapèze|Trapezoid)$/.test(c.label), `${q.t} offers ${c.label}`);
+    }
+  }
+});
