@@ -33,6 +33,38 @@ function close(a, b) {
   return Math.abs(a - b) < 1e-6;
 }
 
+function assertValidChoices(q) {
+  assert.ok(Array.isArray(q.choices) && q.choices.length >= 2, 'invalid choices: ' + q.t);
+  const labels = q.choices.map((c) => c.label);
+  const vals = q.choices.map((c) => c.v);
+  assert.equal(new Set(labels).size, labels.length, 'duplicate choice labels: ' + q.t);
+  assert.equal(new Set(vals).size, vals.length, 'duplicate choice values: ' + q.t);
+  for (const c of q.choices) {
+    assert.equal(typeof c.label, 'string', q.t);
+    assert.ok(c.label.length > 0, q.t);
+  }
+  const matches = q.choices.filter((c) => (typeof q.a === 'number' && typeof c.v === 'number' ? close(c.v, q.a) : c.v === q.a));
+  assert.equal(matches.length, 1, 'not exactly one matching choice: ' + q.t);
+}
+
+function assertValidQuestion(q, ctxLabel) {
+  assert.ok(q.t && q.t.length > 0, ctxLabel);
+  assert.ok(q.tag && q.famKey && q.fam, ctxLabel);
+  if (q.choices) {
+    assertValidChoices(q);
+    if (q.famKey === 'deci') {
+      assert.ok(close(expectedFromText(q.t), q.a), `${ctxLabel}: "${q.t}" got ${q.a}`);
+    }
+  } else {
+    assert.ok(Number.isFinite(q.a), `non-finite a for ${q.t}`);
+    const exp = expectedFromText(q.t);
+    assert.ok(close(exp, q.a), `${ctxLabel}: "${q.t}" expected ${exp} got ${q.a}`);
+    const typed = fr(q.a).replace('-', '');
+    assert.ok(/^[\d,]+$/.test(typed), 'not typable: ' + typed);
+    assert.ok(typed.length <= 6, `${ctxLabel}: "${q.t}" answers "${typed}"`);
+  }
+}
+
 test('complement to 100 / 10 / 1', () => {
   const a = complementQuestion(43, 100, 't', () => 0.9);
   assert.equal(a.a, 57);
@@ -73,13 +105,7 @@ for (const fam of FAMILIES) {
           for (const lang of ['fr', 'en']) {
             for (let i = 0; i < 24; i++) {
               const q = generateQuestion(level, { mode: fam, age, diff, lang });
-              assert.ok(Number.isFinite(q.a), `non-finite a for ${q.t}`);
-              assert.ok(q.t && q.t.length > 0);
-              const exp = expectedFromText(q.t);
-              assert.ok(
-                close(exp, q.a),
-                `${fam} L${level} ${lang}: "${q.t}" expected ${exp} got ${q.a}`
-              );
+              assertValidQuestion(q, `${fam} L${level} ${lang}`);
               n++;
             }
           }
@@ -91,10 +117,10 @@ for (const fam of FAMILIES) {
 }
 
 test('mix mode stays on a known family and matches', () => {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 120; i++) {
     const q = generateQuestion(3, { mode: 'mix', age: 11, diff: 'moyen', lang: 'fr' });
     assert.ok(FAMILIES.includes(q.famKey), q.famKey);
-    assert.ok(close(expectedFromText(q.t), q.a), q.t);
+    assertValidQuestion(q, 'mix');
   }
 });
 
@@ -158,6 +184,7 @@ test('typed answer always fits the arcade pad (6 characters)', () => {
         for (const diff of DIFFS) {
           for (let i = 0; i < 40; i++) {
             const q = generateQuestion(level, { mode, age, diff, lang: 'fr' });
+            if (q.choices) { assertValidChoices(q); continue; }
             const typed = fr(q.a).replace('-', '');
             assert.ok(typed.length <= 6, `${mode} L${level}/${age}: "${q.t}" answers "${typed}"`);
           }
@@ -318,6 +345,7 @@ test('the larger decimal is not always the same button', () => {
 test('typed questions carry no choices', () => {
   let typed = 0;
   for (const fam of FAMILIES) {
+    if (fam === 'div' || fam === 'geom' || fam === 'prop6') continue;
     for (const level of LEVELS) {
       for (const age of [8, 11, 14]) {
         for (const lang of ['fr', 'en']) {
@@ -677,12 +705,7 @@ test('fuzz: every mode, level, age, difficulty and language re-derives its own a
             const random = mulberry32(mode.length * 7919 + level * 613 + age * 71 + diff.length * 13 + lang.length);
             for (let i = 0; i < 150; i++) {
               const q = generateQuestion(level, { mode, age, diff, lang, random });
-              assert.ok(Number.isFinite(q.a), q.t);
-              assert.ok(q.tag && q.famKey && q.fam, q.t);
-              assert.ok(close(expectedFromText(q.t), q.a), `${mode} L${level}/${age} ${diff} ${lang}: ${q.t} → ${q.a}`);
-              const typed = fr(q.a).replace('-', '');
-              assert.ok(/^[\d,]+$/.test(typed), 'not typable: ' + typed);
-              assert.ok(typed.length <= 6, `${q.t} answers "${typed}"`);
+              assertValidQuestion(q, `${mode} L${level}/${age} ${diff} ${lang}`);
               longest = Math.max(longest, q.t.length);
               n++;
             }
@@ -704,7 +727,7 @@ test('no throw on levels 1–6 for every family, age, difficulty', () => {
           for (let i = 0; i < 12; i++) {
             const q = generateQuestion(level, { mode, age, diff, lang: 'fr' });
             assert.equal(typeof q.t, 'string');
-            assert.ok(Number.isFinite(q.a));
+            assert.ok(typeof q.a === 'number' ? Number.isFinite(q.a) : typeof q.a === 'string' && q.a.length > 0);
             assert.ok(q.tag);
             assert.ok(q.famKey);
           }
@@ -712,4 +735,140 @@ test('no throw on levels 1–6 for every family, age, difficulty', () => {
       }
     }
   }
+});
+
+/* ---------- 6ème chapters: addsub chains, div, geom ---------- */
+
+test('addsub chains appear for 6ème (age >= 10, tier 2+) and test left-to-right order', () => {
+  const random = mulberry32(6001);
+  const chains = [];
+  for (let i = 0; i < 2000; i++) {
+    const q = generateQuestion(3, { mode: 'addsub', age: 11, diff: 'moyen', lang: 'fr', random });
+    if (/^\d+(?: [+\u2212] \d+){2,}$/.test(q.t)) chains.push(q);
+  }
+  assert.ok(chains.length > 400, 'expected chains in addsub: ' + chains.length);
+  let threeTerm = 0, fourTerm = 0;
+  for (const q of chains) {
+    const tokens = q.t.split(' ');
+    const terms = (tokens.length + 1) / 2;
+    assert.ok(terms === 3 || terms === 4, q.t);
+    if (terms === 3) threeTerm++; else fourTerm++;
+    assert.equal(q.choices, undefined, q.t);
+    assert.equal(q.a, expectedFromText(q.t), q.t);
+    assert.ok(q.a >= 0, 'non-expert chain went negative: ' + q.t);
+    // Must contain a minus before another operator so right-to-left grouping would fail.
+    assert.ok(q.t.includes('−'), 'chain without subtraction: ' + q.t);
+  }
+  assert.ok(threeTerm > 100 && fourTerm > 100);
+
+  // Never shown to age <= 9
+  const youngRng = mulberry32(6002);
+  for (let i = 0; i < 600; i++) {
+    const q = generateQuestion(3, { mode: 'addsub', age: 9, diff: 'moyen', lang: 'fr', random: youngRng });
+    assert.ok(!/^\d+(?: [+\u2212] \d+){2,}$/.test(q.t), 'chain leaked to age 9: ' + q.t);
+  }
+});
+
+test('div mode covers vocabulaire, critères de divisibilité (2,3,4,5,9,10), and division euclidienne', () => {
+  const random = mulberry32(7001);
+  const qs = [];
+  for (let i = 0; i < 3000; i++) {
+    qs.push(generateQuestion(3, { mode: 'div', age: 11, diff: 'moyen', lang: 'fr', random }));
+  }
+  let vocab = 0, critYN = 0, critWhich = 0, critBy = 0, euclidPad = 0, euclidEncad = 0, euclidId = 0, euclidValid = 0, euclidTrap = 0;
+  const divisorsSeen = new Set();
+
+  for (const q of qs) {
+    assertValidQuestion(q, 'div');
+    if (q.source === '6e-dec2026:div-vocab') {
+      vocab++;
+      assert.ok(q.choices && q.choices.length >= 2);
+    } else if (q.source === '6e-dec2026:div-criteria') {
+      let m;
+      if ((m = q.t.match(/^(\d+) est-il divisible par (\d+) \?$/))) {
+        critYN++;
+        const n = +m[1], k = +m[2];
+        divisorsSeen.add(k);
+        assert.equal(q.a, n % k === 0 ? 'Oui' : 'Non', q.t);
+      } else if ((m = q.t.match(/^Lequel est divisible par (\d+) \?$/))) {
+        critWhich++;
+        const k = +m[1];
+        divisorsSeen.add(k);
+        const divMatches = q.choices.filter((c) => c.v % k === 0);
+        assert.equal(divMatches.length, 1, 'not uniquely divisible: ' + q.t);
+        assert.equal(q.a, divMatches[0].v, q.t);
+      } else if ((m = q.t.match(/^(\d+) est divisible par…$/))) {
+        critBy++;
+        const n = +m[1];
+        const divMatches = q.choices.filter((c) => n % c.v === 0);
+        assert.equal(divMatches.length, 1, 'not unique divisor choice: ' + q.t);
+        assert.equal(q.a, divMatches[0].v, q.t);
+        divisorsSeen.add(q.a);
+      } else {
+        throw new Error('unrecognized criteria prompt: ' + q.t);
+      }
+    } else if (q.source === '6e-dec2026:div-euclid') {
+      let m;
+      if ((m = q.t.match(/^(\d+) = (\d+) × (\d+) \+ (\d+) : division euclidienne par (\d+) \?$/))) {
+        const a = +m[1], b = +m[2], qq = +m[3], r = +m[4], div = +m[5];
+        assert.equal(b, div);
+        assert.equal(a, b * qq + r, q.t);
+        const valid = r >= 0 && r < b;
+        assert.equal(q.a, valid ? 'Oui' : 'Non', q.t);
+        if (valid) euclidValid++; else euclidTrap++;
+      } else if (/^Par \d+ : \d+ = /.test(q.t)) {
+        euclidId++;
+        assert.equal(q.choices.length, 4, q.t);
+      } else if (/≤/.test(q.t)) {
+        euclidEncad++;
+        assert.equal(q.choices, undefined, q.t);
+        assert.equal(q.a, expectedFromText(q.t), q.t);
+      } else {
+        euclidPad++;
+        assert.equal(q.choices, undefined, q.t);
+        assert.equal(q.a, expectedFromText(q.t), q.t);
+        assert.ok(Number.isInteger(q.a) && q.a >= 0, q.t);
+      }
+    }
+  }
+  assert.deepEqual([...divisorsSeen].sort((a, b) => a - b), [2, 3, 4, 5, 9, 10]);
+  assert.ok(vocab > 400 && critYN > 200 && critWhich > 200 && critBy > 200);
+  assert.ok(euclidPad > 300 && euclidEncad > 100 && euclidId > 100 && euclidValid > 50 && euclidTrap > 50);
+});
+
+test('geom mode covers circles/disks, polygons, triangles, quads, and outputs valid CSP-safe SVGs', () => {
+  const random = mulberry32(8001);
+  const qs = [];
+  for (let i = 0; i < 3000; i++) {
+    qs.push(generateQuestion(3, { mode: 'geom', age: 11, diff: 'moyen', lang: 'fr', random }));
+  }
+  const counts = { circle: 0, polygon: 0, triangle: 0, quad: 0 };
+  let svgCount = 0, padCount = 0, choiceCount = 0;
+  const triNatures = new Set();
+  const quadNatures = new Set();
+
+  for (const q of qs) {
+    assertValidQuestion(q, 'geom');
+    if (q.choices) choiceCount++; else padCount++;
+    if (q.svg) {
+      svgCount++;
+      assert.ok(q.svg.startsWith('<svg ') && q.svg.endsWith('</svg>'), 'malformed SVG: ' + q.t);
+      assert.ok(q.svg.includes('viewBox='), 'missing viewBox: ' + q.t);
+      assert.ok(!/style\s*=/.test(q.svg), 'inline style violates CSP: ' + q.t);
+    }
+    if (q.source === '6e-dec2026:geom-circle') counts.circle++;
+    else if (q.source === '6e-dec2026:geom-polygon') counts.polygon++;
+    else if (q.source === '6e-dec2026:geom-triangle') {
+      counts.triangle++;
+      if (q.t === 'Quelle est la nature de ce triangle ?') triNatures.add(q.a);
+    } else if (q.source === '6e-dec2026:geom-quad') {
+      counts.quad++;
+      if (q.t === 'Quelle est la nature de ce quadrilatère ?') quadNatures.add(q.a);
+    }
+  }
+  assert.ok(counts.circle > 600 && counts.polygon > 400 && counts.triangle > 600 && counts.quad > 400);
+  assert.ok(svgCount > 1500, 'expected rich SVG coverage: ' + svgCount);
+  assert.ok(padCount > 100 && choiceCount > 2000);
+  assert.deepEqual([...triNatures].sort(), ['Isocèle', 'Quelconque', 'Rectangle', 'Rectangle isocèle', 'Équilatéral'].sort());
+  assert.deepEqual([...quadNatures].sort(), ['Carré', 'Losange', 'Quelconque', 'Rectangle'].sort());
 });
