@@ -1,0 +1,40 @@
+{
+ "ts": "2026-12-18T07:51:07Z",
+ "skill": "security-audit",
+ "session": "9f6e0d1d-f7c8-4134-9789-d664c6f01c69",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "/home/fschmutz/.cache/claude-scratch/r589a-calcul-flash/security-audit.md",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "d8de44ee162aa7433e7c195a9395bd9ac0506711",
+   "to": "c10e14ea6dade8e99417253c5dc732054abe0148",
+   "commits": [
+    {
+     "sha": "0993447194fb816a62990d247fd5443d90a82382",
+     "patch_id": "16d7f9c07b9c917aabeaed42640df3cdee3218b7"
+    },
+    {
+     "sha": "032e727312bfb7d42e62abeca66d8b6b09893506",
+     "patch_id": "d5f827cc96540649f2c992cd55175d35c6d0fe81"
+    },
+    {
+     "sha": "cfadf6b64336859f35cb3f95bd635bc3c26bbbd2",
+     "patch_id": "74fd10711ae87d834cb1a3c769ea70dff9229b61"
+    },
+    {
+     "sha": "a6d767d0fdde24fd59e6112fe33cd8445aa7a4b6",
+     "patch_id": "7686a0ce0a1a33e8a1dcf996c5837e68e03d57ad"
+    },
+    {
+     "sha": "c10e14ea6dade8e99417253c5dc732054abe0148",
+     "patch_id": "17fa38c4a5f80e2cbe20d61e304d339a79078b42"
+    }
+   ]
+  }
+ ]
+}
