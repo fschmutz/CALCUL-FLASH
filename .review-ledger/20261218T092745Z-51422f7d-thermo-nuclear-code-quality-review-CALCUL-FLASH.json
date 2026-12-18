@@ -1,0 +1,32 @@
+{
+ "ts": "2026-12-18T09:27:45Z",
+ "skill": "thermo-nuclear-code-quality-review",
+ "session": "51422f7d-ac05-4c3d-93b1-7da7cef1e7fd",
+ "verdict": "fixed",
+ "findings_open": 0,
+ "report": "/home/fschmutz/.cache/claude-scratch/r614-calcul-flash/review.md",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "8732a695d90d11f6462ee90a1dd18be8e99b5121",
+   "to": "3dfeb66759a5d7a8be37219646c5a28faa0f04ee",
+   "commits": [
+    {
+     "sha": "c88b2d52de08c17831664edd5a14a52e92ca8bc9",
+     "patch_id": "0d5e1fc46d14743521e29200d146166904368c04"
+    },
+    {
+     "sha": "fb1a26c636b37c82fba2ce5296698e1f1ac85155",
+     "patch_id": "455b4cbda25bf242a23642743962fa3a3bcdbd24"
+    },
+    {
+     "sha": "3dfeb66759a5d7a8be37219646c5a28faa0f04ee",
+     "patch_id": "69bf98535ba832264c048e3e950e3dc93908092e"
+    }
+   ]
+  }
+ ]
+}
