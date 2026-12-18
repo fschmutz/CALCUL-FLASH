@@ -19,7 +19,7 @@ js/geom-svg.js      CSP-safe inline SVG figures & French geometry codages
 js/fx.js            canvas fireworks
 js/i18n.js          EN / FR: UI strings (STR) and recap explanations (EXP)
 js/version.js       APP_VERSION
-sw.js               cache flash-v6; version.json is never precached
+sw.js               cache flash-v7; version.json is never precached
 wiki/               source of truth → GitHub wiki via scripts/wiki-sync.sh
 test/               node --test (no browser)
 ```
