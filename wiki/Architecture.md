@@ -24,4 +24,4 @@ wiki/               source of truth → GitHub wiki, published by the wiki workf
 test/               node --test (no browser)
 ```
 
-GitHub wiki is a separate git repo (`CALCUL-FLASH.wiki.git`). Edit `wiki/*.md` here; on every push to the default branch that touches `wiki/`, the `wiki` workflow (`.github/workflows/wiki.yml`, calling `scripts/wiki-sync.sh`) mirrors them. Nobody publishes the wiki by hand. Edits in the GitHub wiki UI are overwritten.
+GitHub wiki is a separate git repo (`CALCUL-FLASH.wiki.git`). Edit `wiki/*.md` here; on every push to the default branch that touches `wiki/`, `scripts/wiki-sync.sh` or the workflow, the `wiki` workflow (`.github/workflows/wiki.yml`, calling `scripts/wiki-sync.sh`) mirrors them, once the repository variable `WIKI_SYNC` is `true`. Nobody publishes the wiki by hand. Edits in the GitHub wiki UI are overwritten.
