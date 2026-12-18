@@ -24,4 +24,4 @@ wiki/               source of truth → GitHub wiki via scripts/wiki-sync.sh
 test/               node --test (no browser)
 ```
 
-GitHub wiki is a separate git repo (`calcul-flash.wiki.git`). Edit `wiki/*.md` here; `scripts/wiki-sync.sh` mirrors them. Edits in the GitHub wiki UI are overwritten. There is no `wiki.yml` Action — the token has no `workflow` scope; run the script locally after the wiki tab exists.
+GitHub wiki is a separate git repo (`CALCUL-FLASH.wiki.git`). Edit `wiki/*.md` here; `scripts/wiki-sync.sh` mirrors them. Edits in the GitHub wiki UI are overwritten. There is no `wiki.yml` Action — the token has no `workflow` scope; run the script locally after the wiki tab exists.

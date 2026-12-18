@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/fschmutz/calcul-flash/main/assets/hero.png" alt="Calcul Flash — écran d'accueil" width="680">
+<img src="https://raw.githubusercontent.com/fschmutz/CALCUL-FLASH/main/assets/hero.png" alt="Calcul Flash — écran d'accueil" width="680">
 
-<img src="https://raw.githubusercontent.com/fschmutz/calcul-flash/main/assets/play.png" alt="Manche en cours" width="680">
+<img src="https://raw.githubusercontent.com/fschmutz/CALCUL-FLASH/main/assets/play.png" alt="Manche en cours" width="680">
 
 # CALCUL **FLASH**
 
 **60 secondes. Combien tu en as ?**  
 **60 seconds. How many can you get right ?**
 
-[**▶ Jouer / Play**](https://fschmutz.github.io/calcul-flash/)
+[**▶ Jouer / Play**](https://fschmutz.github.io/CALCUL-FLASH/)
 
 Rien n’est envoyé. · Nothing is uploaded.
 
@@ -23,7 +23,7 @@ Borne d’arcade dans l’onglet. Prénom + âge (8–14), un entraînement, une
 
 Les calculs suivent l’âge. Les records restent sur l’appareil. Pas de compte, pas de pub.
 
-**[Ouvrir le jeu →](https://fschmutz.github.io/calcul-flash/)**
+**[Ouvrir le jeu →](https://fschmutz.github.io/CALCUL-FLASH/)**
 
 ### English
 
@@ -31,7 +31,7 @@ An arcade cabinet in the tab. First name + age (8–14), a drill, a difficulty, 
 
 The sums follow the age. Records stay on the device. No account, no ads.
 
-**[Open the game →](https://fschmutz.github.io/calcul-flash/)**
+**[Open the game →](https://fschmutz.github.io/CALCUL-FLASH/)**
 
 ---
 

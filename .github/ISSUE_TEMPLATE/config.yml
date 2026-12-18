@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Documentation (Wiki)
-    url: https://github.com/fschmutz/calcul-flash/wiki
+    url: https://github.com/fschmutz/CALCUL-FLASH/wiki
     about: How it works, modes, privacy, troubleshooting.
   - name: Live app
-    url: https://fschmutz.github.io/calcul-flash/
+    url: https://fschmutz.github.io/CALCUL-FLASH/
     about: Open the GitHub Pages app.

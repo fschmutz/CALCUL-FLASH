@@ -5,10 +5,10 @@
 **60 secondes. Combien tu en as justes ?**
 **60 seconds. How many can you get right?**
 
-[![Live](https://img.shields.io/badge/live-fschmutz.github.io-FF3E8A?style=for-the-badge)](https://fschmutz.github.io/calcul-flash/)
+[![Live](https://img.shields.io/badge/live-fschmutz.github.io-FF3E8A?style=for-the-badge)](https://fschmutz.github.io/CALCUL-FLASH/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFC93C?style=for-the-badge)](LICENSE)
-[![Privacy](https://img.shields.io/badge/privacy-nothing_uploaded-150C2E?style=for-the-badge)](https://github.com/fschmutz/calcul-flash/wiki/Privacy)
-[![Wiki](https://img.shields.io/badge/wiki-how_it_works-3EE7B8?style=for-the-badge)](https://github.com/fschmutz/calcul-flash/wiki)
+[![Privacy](https://img.shields.io/badge/privacy-nothing_uploaded-150C2E?style=for-the-badge)](https://github.com/fschmutz/CALCUL-FLASH/wiki/Privacy)
+[![Wiki](https://img.shields.io/badge/wiki-how_it_works-3EE7B8?style=for-the-badge)](https://github.com/fschmutz/CALCUL-FLASH/wiki)
 
 <img src="assets/hero.png" alt="Calcul Flash — prénom, âge, C'EST PARTI" width="920">
 
@@ -16,8 +16,8 @@
 
 <img src="assets/play.png" alt="Manche en cours : 5 × 7, pavé, chrono" width="920">
 
-**[Ouvrir le jeu / Open the live app →](https://fschmutz.github.io/calcul-flash/)**
-· [wiki](https://github.com/fschmutz/calcul-flash/wiki)
+**[Ouvrir le jeu / Open the live app →](https://fschmutz.github.io/CALCUL-FLASH/)**
+· [wiki](https://github.com/fschmutz/CALCUL-FLASH/wiki)
 
 </div>
 
@@ -53,11 +53,11 @@ places, comparing decimals of different lengths, decimal fractions, *arrondi / t
 et au centième — then puts it to work: euros ↔ centimes, × and ÷ by 0,1 / 0,01 / 0,001, the gap between two
 ragged decimals, midpoints, and `0,75 = ? / 4`. `mes` runs four capped buckets: units, money, time (durations,
 clock gaps, decimal hours) and geometry (square, rectangle, triangle). Every answer is one number on the pad,
-graded across ages 8–14 and levels 1–6. Details: [wiki/Modes](https://github.com/fschmutz/calcul-flash/wiki/Modes).
+graded across ages 8–14 and levels 1–6. Details: [wiki/Modes](https://github.com/fschmutz/CALCUL-FLASH/wiki/Modes).
 
 ## Privacy
 
-No analytics, cookies, Sentry, Google, or CDN at runtime. Fonts are self-hosted woff2 (Bungee, Fredoka, DM Mono — OFL). CSP is `default-src 'self'` with `connect-src 'self'` (service worker). Details: [wiki/Privacy](https://github.com/fschmutz/calcul-flash/wiki/Privacy).
+No analytics, cookies, Sentry, Google, or CDN at runtime. Fonts are self-hosted woff2 (Bungee, Fredoka, DM Mono — OFL). CSP is `default-src 'self'` with `connect-src 'self'` (service worker). Details: [wiki/Privacy](https://github.com/fschmutz/CALCUL-FLASH/wiki/Privacy).
 
 ## Run it locally
 
