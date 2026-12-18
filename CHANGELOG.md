@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.18.1
+
+- Canonical, `og:url`, README, wiki and issue-template links now use the case-sensitive `/CALCUL-FLASH/` path; a test fails on any self-URL spelled otherwise.
+
 ## 2026.12.14.1
 
 Calcul Flash now covers the **entire French collège mathematics programme (6e → 3e)** with a persistent level picker (`6e / 5e / 4e / 3e`, default `6e`), per-level mode lists, per-level `mix`, step-by-step French explanations in the recap, and an authoritative `SOURCES` registry (`js/sources.js`) mapping every single emitted item to its official 2026–2027 Bulletin officiel reference:

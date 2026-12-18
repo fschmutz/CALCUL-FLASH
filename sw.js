@@ -1,4 +1,4 @@
-const CACHE = 'flash-v6';
+const CACHE = 'flash-v7';
 const SHELL = [
   './',
   './index.html',
