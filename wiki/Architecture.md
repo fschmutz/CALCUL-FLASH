@@ -20,8 +20,8 @@ js/fx.js            canvas fireworks
 js/i18n.js          EN / FR: UI strings (STR) and recap explanations (EXP)
 js/version.js       APP_VERSION
 sw.js               cache flash-v7; version.json is never precached
-wiki/               source of truth → GitHub wiki via scripts/wiki-sync.sh
+wiki/               source of truth → GitHub wiki, published by the wiki workflow
 test/               node --test (no browser)
 ```
 
-GitHub wiki is a separate git repo (`CALCUL-FLASH.wiki.git`). Edit `wiki/*.md` here; `scripts/wiki-sync.sh` mirrors them. Edits in the GitHub wiki UI are overwritten. There is no `wiki.yml` Action — the token has no `workflow` scope; run the script locally after the wiki tab exists.
+GitHub wiki is a separate git repo (`CALCUL-FLASH.wiki.git`). Edit `wiki/*.md` here; on every push to the default branch that touches `wiki/`, the `wiki` workflow (`.github/workflows/wiki.yml`, calling `scripts/wiki-sync.sh`) mirrors them. Nobody publishes the wiki by hand. Edits in the GitHub wiki UI are overwritten.
