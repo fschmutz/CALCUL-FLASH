@@ -1,27 +1,53 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
 
 // GitHub Pages paths are case-sensitive and the repo is CALCUL-FLASH: a
 // self-URL in any other case 404s for crawlers, curl and og/canonical readers
 // (the lowercase redirect stub on fschmutz.github.io needs JS).
 const REPO = 'CALCUL-FLASH';
-const SELF_URL = /(fschmutz\.github\.io\/|github\.com\/fschmutz\/|raw\.githubusercontent\.com\/fschmutz\/)([A-Za-z0-9_.-]+)/gi;
+const SELF_URL =
+  /(?:fschmutz\.github\.io\/|github\.com[/:]fschmutz\/|raw\.githubusercontent\.com\/fschmutz\/|api\.github\.com\/repos\/fschmutz\/)([\w-]+)/gi;
 
-const root = new URL('../', import.meta.url);
-const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' })
-  .split('\0')
-  .filter((p) => /\.(html|md|js|mjs|json|webmanifest|yml|yaml|sh|css|txt|xml)$/.test(p));
+function badSelfUrls(text) {
+  return [...text.matchAll(SELF_URL)]
+    .filter((m) => m[1].toLowerCase() === REPO.toLowerCase() && m[1] !== REPO)
+    .map((m) => m[0]);
+}
 
-test('every self-URL uses the exact repo name ' + REPO, () => {
-  const bad = [];
-  for (const p of tracked) {
-    const text = readFileSync(new URL(p, root), 'utf8');
-    for (const m of text.matchAll(SELF_URL)) {
-      const name = m[2].replace(/\.wiki(\.git)?$|\.git$/, '');
-      if (name.toLowerCase() === REPO.toLowerCase() && name !== REPO) bad.push(`${p}: ${m[0]}`);
-    }
+test('the self-URL matcher flags every wrong-case form and nothing else', () => {
+  const flagged = [
+    'see https://github.com/fschmutz/calcul-flash.',
+    'https://github.com/fschmutz/calcul-flash.wiki.git',
+    'git@github.com:fschmutz/calcul-flash.git',
+    'https://fschmutz.github.io/Calcul-Flash/',
+    'https://raw.githubusercontent.com/fschmutz/calcul-flash/main/x.png',
+    'https://api.github.com/repos/fschmutz/calcul-flash/pages',
+  ];
+  const clean = [
+    'https://github.com/fschmutz/CALCUL-FLASH.wiki.git',
+    'https://fschmutz.github.io/CALCUL-FLASH/.',
+    "localStorage key 'calcul-flash-lang'",
+    'https://github.com/fschmutz/other-repo',
+    'https://fschmutz.github.io/calcul-flash-extra/',
+  ];
+  for (const s of flagged) assert.equal(badSelfUrls(s).length, 1, `not flagged: ${s}`);
+  for (const s of clean) assert.deepEqual(badSelfUrls(s), [], `false positive: ${s}`);
+});
+
+test('every tracked text file spells self-URLs ' + REPO, () => {
+  // git grep -I: tracked files only, binaries skipped, any extension; this file's
+  // own probe strings above are excluded.
+  let out = '';
+  try {
+    out = execFileSync('git', ['grep', '-I', '-i', '-n', '-E', 'fschmutz', '--', '.', ':!test/self-url.test.mjs'], {
+      cwd: new URL('../', import.meta.url),
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    });
+  } catch (e) {
+    if (e.status !== 1) throw e; // 1 = no match
   }
-  assert.deepEqual(bad, [], 'lowercase self-URLs:\n' + bad.join('\n'));
+  const bad = out.split('\n').flatMap((line) => badSelfUrls(line).map((u) => `${line.split(':', 2).join(':')}: ${u}`));
+  assert.deepEqual(bad, [], 'wrong-case self-URLs:\n' + bad.join('\n'));
 });
