@@ -6,7 +6,7 @@ PRs welcome. The game must stay in the tab. Do not add analytics, CDNs, or a bac
 
 ```bash
 python3 -m http.server 8080
-npm test            # node --test test/*.test.mjs (generate, college, sources, sw)
+npm test            # node --test test/*.test.mjs (generate, college, explain, sources, sw, self-url)
 ```
 
 ## Layout
@@ -20,5 +20,7 @@ npm test            # node --test test/*.test.mjs (generate, college, sources, s
 - `wiki/` — source of truth for the GitHub wiki (do not edit pages in the wiki UI; this folder overwrites them)
 
 A new `js/*.js` module must be listed in `SHELL` in `sw.js` (`test/sw.test.mjs` fails otherwise).
+
+A self-URL (Pages, github.com, raw, API) must spell the repo `CALCUL-FLASH` exactly: Pages paths are case-sensitive (`test/self-url.test.mjs` fails otherwise).
 
 If you change the live app, bump `APP_VERSION` in `js/version.js` **and** `CACHE` in `sw.js` together, and `version.json`.
