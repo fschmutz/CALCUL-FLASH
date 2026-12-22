@@ -1,0 +1,24 @@
+{
+ "ts": "2026-12-22T15:24:10Z",
+ "skill": "security-audit",
+ "session": "95e985e5-248e-46f7-8d6b-e9ca62fa1e6c",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "wiki-sync.sh and wiki.yml byte-identical to GITHUB-TEMPLATE 9354d95; template records 20261218T134651Z-53d44178, 20261218T142021Z-53d44178, 20261218T142022Z-53d44178 cover c1ae94f to 1cf79ad",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "30ad02da8e7fb320537a78c391a0c02a0a8c8f17",
+   "to": "7b2bd4435230fa5b125f883ce7ea2e199860dc02",
+   "commits": [
+    {
+     "sha": "7b2bd4435230fa5b125f883ce7ea2e199860dc02",
+     "patch_id": "b60f13b6776604fd69314f61a508c9a6e887b7b4"
+    }
+   ]
+  }
+ ]
+}
