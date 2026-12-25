@@ -1,0 +1,40 @@
+{
+ "ts": "2026-12-25T16:56:07Z",
+ "skill": "sota-2030",
+ "session": "6e6499af-0b17-4229-9727-ebb000796939",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "house template at 8d3bfcb: 34 of 40 files byte-identical, 6 adapted; action pins and the pre-commit 4.7.0 release checked at their source; npm test 66/66, guard suite 152/152. First pass in session 4b8561e9 on the staged tree, repeated here with the lib.sh lines added since",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "0526c5c43b174fda26d414c6affce83ef81eaf1e",
+   "to": "09d678a72fb73774e378aaa25cc9d59bb885ae4d",
+   "commits": [
+    {
+     "sha": "504629cfd31778f10c750fc937e999baf800200a",
+     "patch_id": "acdd76756e586990de14a4960560ecaa7c398f5e"
+    },
+    {
+     "sha": "613b93a360ff46c6807f26259762065bcbbd7263",
+     "patch_id": "69e8fb663b619cc48bb61af128d5a1fc5b67aadf"
+    },
+    {
+     "sha": "e4be37bfebc5f6b3e414ff27b95d998ba418f0f5",
+     "patch_id": "38a829d183fd8c920f51975d808f7e32194d22ab"
+    },
+    {
+     "sha": "a8c97de2484038bcd0f9f03ec72e4d610f7ffd93",
+     "patch_id": "e589a17286364b5b7f3ade2607478a73004528f9"
+    },
+    {
+     "sha": "09d678a72fb73774e378aaa25cc9d59bb885ae4d",
+     "patch_id": "643c7092b9ab7bab3ded2d35d898d0d425acb2df"
+    }
+   ]
+  }
+ ]
+}
