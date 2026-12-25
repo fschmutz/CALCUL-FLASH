@@ -1,0 +1,115 @@
+name: ci
+
+# Every job below fans into `ci-gate`: add a job here, add it to `ci-gate.needs`.
+# A branch ruleset has two contexts to require, `ci-gate` and `attribution guard`
+# (attribution-guard.yml, which needs the `edited` trigger).
+#
+# Nothing here deploys. GitHub Pages serves the root of `main` on its own, so a
+# red run does not hold a push back from the live site: run the checks in
+# AGENTS.md, section 8, before pushing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+      # Workflow syntax (actionlint) and hygiene, on every file. gitleaks is
+      # skipped by name: its hook reads staged changes and a checkout has none,
+      # so it would pass here without reading anything. It gates the commit on
+      # the author's machine; GitHub secret scanning and push protection cover
+      # the push.
+      - name: Every hook on every file
+        env:
+          PRE_COMMIT_VERSION: "4.7.0"
+          SKIP: gitleaks
+        run: pipx run --spec "pre-commit==${PRE_COMMIT_VERSION}" pre-commit run --all-files --show-diff-on-failure
+
+  structure:
+    name: workflows and scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A tag is mutable: `v7` moves, and a compromised release moves it onto
+      # the runner holding this repository's token.
+      - name: Every action is pinned to a full commit SHA, with its version
+        run: |
+          set -euo pipefail
+          if grep -rnE '^[[:space:]]*(-[[:space:]]+)?uses:' .github/workflows/ |
+            grep -vE 'uses:[[:space:]]+[^[:space:]]+@[0-9a-f]{40}[[:space:]]+# v[0-9]'; then
+            echo "::error::the actions above are not pinned to a full commit SHA with a version comment, see AGENTS.md, section 10"
+            exit 1
+          fi
+
+      # A script with a shebang is an entry point and must be executable. A
+      # sourced library has no shebang and is only parsed.
+      - name: The helper scripts are executable and parse
+        run: |
+          set -euo pipefail
+          bad=0
+          while IFS= read -r script; do
+            if [ "$(head -c2 "${script}")" = '#!' ] && [ ! -x "${script}" ]; then
+              echo "::error file=${script}::not executable, run: git update-index --chmod=+x ${script}"
+              bad=1
+            fi
+            bash -n "${script}"
+          done < <(git ls-files -- 'scripts/*.sh')
+          exit "${bad}"
+
+      # The owner pushes straight to main, and attribution-guard.yml runs on pull
+      # requests only: without this step a change to the guard lands untested.
+      - name: The attribution guard holds against its fixtures
+        run: ./scripts/tests/attribution-guard-test.sh
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: npm test
+
+  ci-gate:
+    name: ci-gate
+    if: ${{ always() }}
+    needs: [pre-commit, structure, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          set -euo pipefail
+          echo "results: ${RESULTS}"
+          for result in ${RESULTS}; do
+            [ "${result}" = "success" ] || { echo "::error::a gated job ended ${result}"; exit 1; }
+          done
