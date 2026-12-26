@@ -94,7 +94,9 @@ test('a tab still open on an earlier version is cleaned, and no tab loses a bett
 
   /* app.js needs a DOM, so the line that calls sync is read here, not run. */
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
-  assert.match(app, /addEventListener\('storage',[\s\S]{0,120}records = store\.sync\(records\)/);
+  assert.ok(app.includes(`window.addEventListener('storage', (e) => {
+  if (e.key === KEYS.player || e.key === KEYS.records) records = store.sync(records);
+});`), 'app.js no longer cleans what another tab writes');
 });
 
 test('an entry that cannot be read is cleaned too', () => {
