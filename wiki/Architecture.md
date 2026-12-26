@@ -18,9 +18,10 @@ js/college-util.js  collège helpers (signs, fractions, powers, choices)
 js/geom-svg.js      CSP-safe inline SVG figures & French geometry codages
 js/fx.js            canvas fireworks
 js/store.js         the only module that touches localStorage; never a name
+js/reload.js        the reload button: latest build through the service worker
 js/i18n.js          EN / FR: UI strings (STR) and recap explanations (EXP)
 js/version.js       APP_VERSION
-sw.js               cache flash-v8; version.json is never precached
+sw.js               cache flash-<version>, deletes only flash-*; version.json is never precached
 wiki/               source of truth → GitHub wiki, published by the wiki workflow
 test/               node --test (no browser)
 ```

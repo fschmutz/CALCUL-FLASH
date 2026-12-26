@@ -6,6 +6,37 @@ import { runInNewContext } from 'node:vm';
 const root = new URL('../', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 const shell = new Set([...sw.matchAll(/'\.\/([^']*)'/g)].map((m) => m[1]));
+const CACHE = sw.match(/^const CACHE = '([^']+)';$/m)[1];
+
+/** Runs sw.js against stand-ins. `names` are the caches already on the origin. */
+function startWorker(names = []) {
+  const handlers = {};
+  const seen = { added: [], asked: [], names: new Set(names) };
+  const cache = { addAll: async (requests) => { seen.added = requests; }, put: () => {} };
+  runInNewContext(sw, {
+    self: {
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      skipWaiting: () => {},
+      clients: { claim: () => {} },
+      location: { origin: 'https://x.test' }
+    },
+    caches: {
+      open: async () => cache,
+      match: async () => undefined,
+      keys: async () => [...seen.names],
+      delete: async (name) => seen.names.delete(name)
+    },
+    URL,
+    fetch: async (_req, init) => { seen.asked.push(init?.cache); return { ok: false }; },
+    Request: class { constructor(url, init) { this.url = url; this.cache = init?.cache; } }
+  });
+  const run = async (type, event = {}) => {
+    let done;
+    handlers[type]({ ...event, waitUntil: (p) => { done = p; }, respondWith: (p) => { done = p; } });
+    await done;
+  };
+  return { seen, run };
+}
 
 test('every js module is precached by the service worker (offline play)', () => {
   for (const f of readdirSync(new URL('js/', root)).filter((n) => n.endsWith('.js'))) {
@@ -21,25 +52,30 @@ test('every precached path exists', () => {
 });
 
 test('what the service worker stores is never an unchecked copy of the browser cache', async () => {
-  const handlers = {};
-  let added = [];
-  let asked;
-  const cache = { addAll: async (requests) => { added = requests; }, put: () => {} };
-  runInNewContext(sw, {
-    self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: () => {}, location: { origin: 'https://x.test' } },
-    caches: { open: async () => cache, match: async () => undefined },
-    URL,
-    fetch: async (_req, init) => { asked = init?.cache; return { ok: false }; },
-    Request: class { constructor(url, init) { this.url = url; this.cache = init?.cache; } }
-  });
-  let installed;
-  handlers.install({ waitUntil: (p) => { installed = p; } });
-  await installed;
-  assert.equal(added.length, shell.size);
-  for (const r of added) assert.equal(r.cache, 'reload', `${r.url ?? r} may come from the browser cache`);
+  const { seen, run } = startWorker();
+  await run('install');
+  assert.equal(seen.added.length, shell.size);
+  for (const r of seen.added) assert.equal(r.cache, 'reload', `${r.url ?? r} may come from the browser cache`);
 
-  let answered;
-  handlers.fetch({ request: { method: 'GET', url: 'https://x.test/?x=1' }, respondWith: (p) => { answered = p; } });
-  await answered;
-  assert.equal(asked, 'no-cache', 'a page outside SHELL is stored without asking the server');
+  await run('fetch', { request: { method: 'GET', url: 'https://x.test/?x=1' } });
+  assert.deepEqual(seen.asked, ['no-cache'], 'a page outside SHELL is stored without asking the server');
+});
+
+/** Caches of the other games on the same origin. Three of them have `flash-` inside their name. */
+const OTHERS = [
+  'racc-v5', 'fach-v5', 'dp-v3', 'arcade-v4',
+  'deonto-flash-2026.09.07.3', 'physique-flash-v3', 'english-flash-v3'
+];
+
+test('a new build deletes the old caches of this game and no other', async () => {
+  const old = ['flash-v1', 'flash-v8', 'flash-2026.12.25.1'];
+  const { seen, run } = startWorker([...OTHERS, ...old, CACHE]);
+  await run('activate');
+  assert.deepEqual([...seen.names], [...OTHERS, CACHE]);
+});
+
+test('every release has its own cache, or the reload button would find nothing new', () => {
+  const app = readFileSync(new URL('js/version.js', root), 'utf8').match(/APP_VERSION = '([^']+)'/)[1];
+  assert.equal(CACHE, `flash-${app}`);
+  assert.equal(JSON.parse(readFileSync(new URL('version.json', root), 'utf8')).version, app);
 });

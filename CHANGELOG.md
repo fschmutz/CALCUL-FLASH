@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026.12.26.2
+
+- An update of this game no longer empties the offline copy of the other games on the same site: only its own old caches are deleted.
+- **Reload latest version** loads the new build at once, keeps every game playable offline, and works with no network: the stored game opens again. It used to remove the service worker of every game of the site.
+
 ## 2026.12.26.1
 
 - The first name starts empty, and the game reads well without one. A typed name stays in the tab: it is never written to the device, and a name kept by an earlier version is removed the first time this one runs, and again if a tab left open on that version writes it back.

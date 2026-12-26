@@ -2,7 +2,7 @@
 
 ## The live page looks old
 
-Tap **Reload latest version** in the footer. That unregisters the service worker (`flash-v1`) and reloads. A hard refresh also works.
+Tap **Reload latest version** in the footer. That fetches the latest build, stores it for offline play and reloads. With no network, the stored game opens again. A hard refresh also works.
 
 ## No sound on iPad
 

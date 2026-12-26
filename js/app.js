@@ -3,6 +3,7 @@ import { STR } from './i18n.js';
 import { generateQuestion, fr, GRADE_MODES } from './generate.js';
 import { createFX } from './fx.js';
 import { createStore, KEYS } from './store.js';
+import { reloadLatest } from './reload.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
@@ -555,16 +556,8 @@ $('back').addEventListener('click', () => { FX.clear(); $('over').classList.add(
 $('langFr').addEventListener('click', () => setLang('fr'));
 $('langEn').addEventListener('click', () => setLang('en'));
 
-function hardReload() {
-  const go = () => location.reload();
-  if (!navigator.serviceWorker) return go();
-  navigator.serviceWorker.getRegistrations()
-    .then((rs) => Promise.all(rs.map((r) => r.unregister())))
-    .then(go)
-    .catch(go);
-}
-$('reloadBtn').addEventListener('click', hardReload);
-$('reloadLatest').addEventListener('click', hardReload);
+$('reloadBtn').addEventListener('click', () => reloadLatest());
+$('reloadLatest').addEventListener('click', () => reloadLatest());
 
 async function checkVersion() {
   try {

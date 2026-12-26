@@ -1,4 +1,4 @@
-const CACHE = 'flash-v8';
+const CACHE = 'flash-2026.12.26.2';
 const SHELL = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const SHELL = [
   './js/gen-6e-geom.js',
   './js/sources.js',
   './js/store.js',
+  './js/reload.js',
   './js/college-gen.js',
   './js/college-util.js',
   './js/college-6e.js',
@@ -47,9 +48,11 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    /* Every game of the site shares one origin, so keys() lists their caches too. */
+    caches.keys()
+      .then((keys) => keys.filter((k) => k.startsWith('flash-') && k !== CACHE))
+      .then((old) => Promise.all(old.map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
