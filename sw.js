@@ -1,4 +1,4 @@
-const CACHE = 'flash-v7';
+const CACHE = 'flash-v8';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   './js/gen-6e-div.js',
   './js/gen-6e-geom.js',
   './js/sources.js',
+  './js/store.js',
   './js/college-gen.js',
   './js/college-util.js',
   './js/college-6e.js',

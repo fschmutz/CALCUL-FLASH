@@ -2,18 +2,16 @@ import { APP_VERSION } from './version.js';
 import { STR } from './i18n.js';
 import { generateQuestion, fr, GRADE_MODES } from './generate.js';
 import { createFX } from './fx.js';
+import { createStore } from './store.js';
 
 const $ = (id) => document.getElementById(id);
-const LS_LANG = 'calcul-flash-lang';
-const LS_PLAYER = 'calcul-flash-player';
-const LS_RECORDS = 'calcul-flash-records';
-const LS_GRADE = 'calcul-flash-grade';
+const store = createStore();
 
 let lang = 'fr';
 let grade = '6e';
 let mode = 'tables', duration = 60, diff = 'moyen';
-let player = { name: 'Alex', age: 11 };
-let records = {};
+let player = { name: '', age: 11 }; // the name stays in the tab, empty when none was typed
+let records;
 
 const AGE_BASE = { 8: 1, 9: 1, 10: 2, 11: 2, 12: 3, 13: 4, 14: 4 };
 function D() {
@@ -29,53 +27,16 @@ function D() {
 }
 function S() { return STR[lang] || STR.fr; }
 
-function detectLang() {
-  try {
-    const saved = localStorage.getItem(LS_LANG);
-    if (saved === 'en' || saved === 'fr') return saved;
-  } catch { /* ignore */ }
-  const nav = (navigator.language || 'fr').toLowerCase();
-  if (nav.startsWith('fr')) return 'fr';
-  return 'fr';
-}
-
-function loadPersisted() {
-  try {
-    const rec = JSON.parse(localStorage.getItem(LS_RECORDS) || '{}');
-    if (rec && typeof rec === 'object' && !Array.isArray(rec)) records = rec;
-  } catch { records = {}; }
-  try {
-    const p = JSON.parse(localStorage.getItem(LS_PLAYER) || 'null');
-    if (p && typeof p === 'object') {
-      if (typeof p.name === 'string' && p.name.trim()) player.name = p.name.trim().slice(0, 14);
-      const age = +p.age;
-      if (age >= 8 && age <= 14) player.age = age;
-    }
-  } catch { /* keep defaults */ }
-  try {
-    const g = localStorage.getItem(LS_GRADE);
-    if (g && GRADE_MODES[g]) grade = g;
-  } catch { /* keep default 6e */ }
+/** What an earlier visit left on the device; the defaults above stand for the rest. */
+function restoreSaved() {
+  const saved = store.load();
+  records = saved.records;
+  if (saved.lang) lang = saved.lang;
+  if (saved.age) player.age = saved.age;
+  if (saved.grade) grade = saved.grade;
   if (!GRADE_MODES[grade].includes(mode) && mode !== 'mix') {
     mode = GRADE_MODES[grade][0];
   }
-}
-
-function savePlayer() {
-  try { localStorage.setItem(LS_PLAYER, JSON.stringify({ name: player.name, age: player.age })); }
-  catch { /* quota */ }
-}
-function saveRecords() {
-  try { localStorage.setItem(LS_RECORDS, JSON.stringify(records)); }
-  catch { /* quota */ }
-}
-function saveLang() {
-  try { localStorage.setItem(LS_LANG, lang); }
-  catch { /* quota */ }
-}
-function saveGrade() {
-  try { localStorage.setItem(LS_GRADE, grade); }
-  catch { /* quota */ }
 }
 
 function renderModes() {
@@ -159,7 +120,7 @@ function applyI18n() {
 
 function setLang(next) {
   lang = next === 'en' ? 'en' : 'fr';
-  saveLang();
+  store.saveLang(lang);
   applyI18n();
 }
 
@@ -441,13 +402,12 @@ function finish() {
   $('sGood').textContent = Sstate.good;
   $('sAcc').textContent = acc + '%';
   $('sSpeed').textContent = fr(Math.round(avg * 10) / 10) + 's';
-  const rec = records[player.name] = records[player.name] || { facile: 0, moyen: 0, expert: 0 };
-  const record = Sstate.score > rec[diff];
-  rec[diff] = Math.max(rec[diff], Sstate.score);
-  saveRecords();
+  const record = Sstate.score > records[diff];
+  records[diff] = Math.max(records[diff], Sstate.score);
+  store.saveRecords(records);
   $('finalCap').textContent = record
     ? T.newRecord + '  ·  ' + T.level(Sstate.topLevel)
-    : T.recordLine(D().name, rec[diff], Sstate.topLevel);
+    : T.recordLine(D().name, records[diff], Sstate.topLevel);
   if (record) sUp();
 
   const tags = $('chalTags'); tags.replaceChildren();
@@ -542,8 +502,7 @@ function finish() {
   $('recap').classList.toggle('hide', list.children.length === 0);
 }
 
-function restorePlayerUI() {
-  $('pname').value = player.name;
+function paintAges() {
   [...$('ages').children].forEach((c) => {
     c.setAttribute('aria-pressed', String(+c.dataset.age === player.age));
   });
@@ -554,13 +513,11 @@ $('ages').addEventListener('click', (e) => {
   [...$('ages').children].forEach((c) => c.setAttribute('aria-pressed', 'false'));
   b.setAttribute('aria-pressed', 'true'); player.age = +b.dataset.age;
   $('ageHint').textContent = S().ageHint[player.age];
-  savePlayer();
+  store.saveAge(player.age);
 });
 $('toSetup').addEventListener('click', () => {
   const n = $('pname').value.trim();
-  player.name = n === '' ? S().champ : n.charAt(0).toUpperCase() + n.slice(1);
-  records[player.name] = records[player.name] || { facile: 0, moyen: 0, expert: 0 };
-  savePlayer(); saveRecords();
+  player.name = n.charAt(0).toUpperCase() + n.slice(1);
   applyI18n();
   $('who').classList.add('hide'); $('setup').classList.remove('hide');
 });
@@ -574,7 +531,7 @@ $('grades').addEventListener('click', (e) => {
   const next = b.dataset.grade;
   if (!GRADE_MODES[next]) return;
   grade = next;
-  saveGrade();
+  store.saveGrade(grade);
   [...$('grades').children].forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.grade === grade)));
   if (mode !== 'mix') mode = GRADE_MODES[grade][0];
   renderModes();
@@ -621,9 +578,8 @@ async function checkVersion() {
 }
 
 $('verNum').textContent = APP_VERSION;
-lang = detectLang();
-loadPersisted();
-restorePlayerUI();
+restoreSaved();
+paintAges();
 applyI18n();
 reset();
 checkVersion();

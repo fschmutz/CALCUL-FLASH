@@ -17,6 +17,7 @@ npm test            # node --test test/*.test.mjs (generate, college, explain, s
 - `js/sources.js` — BO references and source tag registry; `js/geom-svg.js` — inline SVG figures
 - `js/fx.js` — canvas fireworks / stars / confetti
 - `js/app.js` — round loop, pad, records, version check
+- `js/store.js` — the only module that touches `localStorage`; a name is never written there
 - `wiki/` — source of truth for the GitHub wiki, published by the `wiki` workflow on push to the default branch (do not edit pages in the wiki UI; this folder overwrites them)
 
 A new `js/*.js` module must be listed in `SHELL` in `sw.js` (`test/sw.test.mjs` fails otherwise).

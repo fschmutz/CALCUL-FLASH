@@ -143,8 +143,9 @@ French collège programme from 6e to 3e. [`CONTRIBUTING.md`](CONTRIBUTING.md) an
 - **The game stays in the tab.** No analytics, no cookies, no CDN, no backend, no
   third-party request at runtime. Fonts are self-hosted in `fonts/`, and the
   Content-Security-Policy in `index.html` stays `default-src 'self'`. Only four
-  things go to `localStorage`: the language, the last player (first name and
-  age), the school level and the records.
+  things go to `localStorage`: the language, the age, the school level and the
+  records. Never a name: `js/store.js` is the one module that writes there, and
+  `test/store.test.mjs` holds it to that.
 - **GitHub Pages serves the root of `main`** as it is (`.nojekyll`, no build), so a
   push to `main` is a release, and every tracked file outside `.github/`, this one
   included, is on the live site. Do not move the app to `docs/`: the live URL breaks.

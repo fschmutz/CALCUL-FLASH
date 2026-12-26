@@ -25,9 +25,9 @@ Borne d'arcade. Prénom + âge 8–14, puis mode / difficulté / durée. Manche 
 
 Arcade cabinet. First name + age 8–14, then mode / difficulty / duration. Timed round, numeric pad, streak multipliers, a recap for parents, canvas fireworks. Nothing is uploaded.
 
-Le français est la langue par défaut (et si `navigator.language` commence par `fr`). L'anglais est un bouton. Seuls la langue, le dernier joueur (prénom, âge) et les records locaux vont dans `localStorage`.
+Le français est la langue par défaut (et si `navigator.language` commence par `fr`). L'anglais est un bouton. Seuls la langue, l'âge, la classe et les records locaux vont dans `localStorage`. Le prénom n'est jamais gardé.
 
-French is the default (and if `navigator.language` starts with `fr`). English is a toggle. Only language, last player (name, age), and local records go to `localStorage`.
+French is the default (and if `navigator.language` starts with `fr`). English is a toggle. Only language, age, school level, and local records go to `localStorage`. The first name is never kept.
 
 ## Why this one
 

@@ -1,6 +1,9 @@
 import { fr } from './gen-util.js';
 import { sgn, par, sup, affine } from './college-util.js';
 
+/** Nothing when no name was typed: every line below reads well without one. */
+const named = (sep, name) => (name ? sep + name : '');
+
 export const STR = {
   fr: {
     htmlLang: 'fr',
@@ -10,7 +13,7 @@ export const STR = {
     noscript: 'Cette page a besoin de JavaScript pour poser les calculs.',
     muteOn: 'Couper le son',
     muteOff: 'Activer le son',
-    tagline: (name) => 'Le chrono tourne. À toi de jouer, ' + name + ' !',
+    tagline: (name) => 'Le chrono tourne. À toi de jouer' + named(', ', name) + ' !',
     whoEyebrow: "Qui joue aujourd'hui ?",
     namePh: 'Ton prénom',
     ageEyebrow: 'Ton âge',
@@ -50,7 +53,6 @@ export const STR = {
     reload: 'Recharger la dernière version',
     update: 'Une nouvelle version est sur le serveur.',
     langGroup: 'Langue',
-    champ: 'Champion',
     fam: {
       tables: 'Tables ×',
       addsub: 'Additions éclair',
@@ -139,11 +141,11 @@ export const STR = {
       confettis: { title: 'CONFETTIS !', sub: (acc) => acc + ' % — solide, on vise 90 % maintenant.' }
     },
     praise: {
-      fast: (name) => 'Rapide ET juste. Franchement, bravo ' + name + '. 👑',
-      accurate: (name) => 'Presque tout juste, ' + name + ' ! Maintenant, essaie de gagner une seconde par calcul.',
+      fast: (name) => 'Rapide ET juste. Franchement, bravo' + named(' ', name) + '. 👑',
+      accurate: (name) => 'Presque tout juste' + named(', ', name) + ' ! Maintenant, essaie de gagner une seconde par calcul.',
       ok: 'Bonne manche. Regarde les calculs ci-dessous et retente ta chance.',
-      slow: (name) => 'Ralentis un peu, ' + name + " : la précision d'abord, la vitesse viendra toute seule.",
-      next: ' Prête pour le niveau au-dessus ?',
+      slow: (name) => 'Ralentis un peu' + named(', ', name) + " : la précision d'abord, la vitesse viendra toute seule.",
+      next: ' On passe au niveau au-dessus ?',
       streak: (n) => ' Meilleure série : ' + n + " d'affilée !"
     }
   },
@@ -155,7 +157,7 @@ export const STR = {
     noscript: 'This page needs JavaScript to ask the questions.',
     muteOn: 'Mute',
     muteOff: 'Unmute',
-    tagline: (name) => 'The clock is running. Your turn, ' + name + '!',
+    tagline: (name) => 'The clock is running. Your turn' + named(', ', name) + '!',
     whoEyebrow: "Who's playing today?",
     namePh: 'First name',
     ageEyebrow: 'Your age',
@@ -195,7 +197,6 @@ export const STR = {
     reload: 'Reload latest version',
     update: 'A new version is on the server.',
     langGroup: 'Language',
-    champ: 'Champion',
     fam: {
       tables: 'Times tables',
       addsub: 'Lightning +/−',
@@ -284,10 +285,10 @@ export const STR = {
       confettis: { title: 'CONFETTI!', sub: (acc) => acc + '% — solid. Next stop 90%.' }
     },
     praise: {
-      fast: (name) => 'Fast AND right. Honestly, well done ' + name + '. 👑',
-      accurate: (name) => 'Almost all correct, ' + name + '! Now try to shave a second off each sum.',
+      fast: (name) => 'Fast AND right. Honestly, well done' + named(' ', name) + '. 👑',
+      accurate: (name) => 'Almost all correct' + named(', ', name) + '! Now try to shave a second off each sum.',
       ok: 'Good round. Look at the sums below and have another go.',
-      slow: (name) => 'Slow down a bit, ' + name + ': accuracy first, speed follows.',
+      slow: (name) => 'Slow down a bit' + named(', ', name) + ': accuracy first, speed follows.',
       next: ' Ready for the next difficulty?',
       streak: (n) => ' Best streak: ' + n + ' in a row!'
     }
