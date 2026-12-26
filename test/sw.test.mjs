@@ -20,13 +20,16 @@ test('every precached path exists', () => {
   }
 });
 
-test('a new build is fetched past the browser cache, never from it', async () => {
+test('what the service worker stores is never an unchecked copy of the browser cache', async () => {
   const handlers = {};
   let added = [];
-  const cache = { addAll: async (requests) => { added = requests; } };
+  let asked;
+  const cache = { addAll: async (requests) => { added = requests; }, put: () => {} };
   runInNewContext(sw, {
-    self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: () => {} },
-    caches: { open: async () => cache },
+    self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: () => {}, location: { origin: 'https://x.test' } },
+    caches: { open: async () => cache, match: async () => undefined },
+    URL,
+    fetch: async (_req, init) => { asked = init?.cache; return { ok: false }; },
     Request: class { constructor(url, init) { this.url = url; this.cache = init?.cache; } }
   });
   let installed;
@@ -34,4 +37,9 @@ test('a new build is fetched past the browser cache, never from it', async () =>
   await installed;
   assert.equal(added.length, shell.size);
   for (const r of added) assert.equal(r.cache, 'reload', `${r.url ?? r} may come from the browser cache`);
+
+  let answered;
+  handlers.fetch({ request: { method: 'GET', url: 'https://x.test/?x=1' }, respondWith: (p) => { answered = p; } });
+  await answered;
+  assert.equal(asked, 'no-cache', 'a page outside SHELL is stored without asking the server');
 });
