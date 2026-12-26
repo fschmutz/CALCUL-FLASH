@@ -1,0 +1,53 @@
+{
+ "ts": "2026-12-26T12:09:57Z",
+ "skill": "thermo-nuclear-code-quality-review",
+ "session": "4ea2b185-588a-4613-aa5b-5389d3df688c",
+ "reader": "subagent",
+ "verdict": "fixed",
+ "findings_open": 0,
+ "report": "7 low findings by an independent agent in two reads: 6 fixed (score merge, duplicate age painting, run-time cache, three test holes), 1 declined: deleting an entry before rewriting it, since the rewrite is always shorter than the entry. Two tabs overwriting each other's score, older than this change, fixed too",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "bec3a55231a34a7bc107170848f9c1843b721a4f",
+   "to": "b33950bd2f811c67bdfc607dfacded7ffa53a3c6",
+   "commits": [
+    {
+     "sha": "002ca54b4193eb7eda6b04b13edd0509804f1db6",
+     "patch_id": "cc4adc65a196a6ebf529982004345a766f7e8365"
+    },
+    {
+     "sha": "40d9be8570b824097244f38889c8babe11f9a4e2",
+     "patch_id": "f3bd28c07b1907ca71697a5c725eef9a769f7c7d"
+    },
+    {
+     "sha": "c9c421ec45e1d6328b825b12bfe74c067931902b",
+     "patch_id": "a5f34f4dc596fa94d65af9b92ed3adecaf2c3e87"
+    },
+    {
+     "sha": "2a0145dc72d633b7d73f915db1b567d6779193dc",
+     "patch_id": "4c02be9347873b197b44355e9612c1b7b68e7eae"
+    },
+    {
+     "sha": "34a29c5969071017b43fe6122328ad80e0bd2d53",
+     "patch_id": "c08875839aed3809bafb39d2f7aa46c0bcebd009"
+    },
+    {
+     "sha": "2d25783c7224c3ff489a642c37c734fa74450114",
+     "patch_id": "18250d43a6b22895b6f0137efef2217fb37f330a"
+    },
+    {
+     "sha": "e12a66d799dae02a5ee4b13254b902267f21562e",
+     "patch_id": "1e9674df8457b7fe898185cf51832dc9c264e5ce"
+    },
+    {
+     "sha": "b33950bd2f811c67bdfc607dfacded7ffa53a3c6",
+     "patch_id": "a2d536f0a688e122d254f957d90c18fd99d42695"
+    }
+   ]
+  }
+ ]
+}
