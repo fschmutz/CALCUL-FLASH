@@ -2,7 +2,7 @@ import { APP_VERSION } from './version.js';
 import { STR } from './i18n.js';
 import { generateQuestion, fr, GRADE_MODES } from './generate.js';
 import { createFX } from './fx.js';
-import { createStore } from './store.js';
+import { createStore, KEYS } from './store.js';
 
 const $ = (id) => document.getElementById(id);
 const store = createStore();
@@ -34,9 +34,6 @@ function restoreSaved() {
   if (saved.lang) lang = saved.lang;
   if (saved.age) player.age = saved.age;
   if (saved.grade) grade = saved.grade;
-  if (!GRADE_MODES[grade].includes(mode) && mode !== 'mix') {
-    mode = GRADE_MODES[grade][0];
-  }
 }
 
 function renderModes() {
@@ -510,8 +507,8 @@ function paintAges() {
 
 $('ages').addEventListener('click', (e) => {
   const b = e.target.closest('.chip'); if (!b) return;
-  [...$('ages').children].forEach((c) => c.setAttribute('aria-pressed', 'false'));
-  b.setAttribute('aria-pressed', 'true'); player.age = +b.dataset.age;
+  player.age = +b.dataset.age;
+  paintAges();
   $('ageHint').textContent = S().ageHint[player.age];
   store.saveAge(player.age);
 });
@@ -583,6 +580,9 @@ paintAges();
 applyI18n();
 reset();
 checkVersion();
+window.addEventListener('storage', (e) => {
+  if (e.key === KEYS.player || e.key === KEYS.records) records = store.sync(records);
+});
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');
 }

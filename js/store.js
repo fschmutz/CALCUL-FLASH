@@ -26,15 +26,11 @@ function validAge(v) {
  * name; those tables are merged, so the best scores stay and the names go.
  */
 function bestScores(raw) {
-  const best = { facile: 0, moyen: 0, expert: 0 };
-  const take = (diff, score) => {
-    if (typeof score === 'number' && score > best[diff]) best[diff] = score;
-  };
-  for (const [key, value] of Object.entries(raw ?? {})) {
-    if (value && typeof value === 'object') DIFFS.forEach((d) => take(d, value[d]));
-    else if (DIFFS.includes(key)) take(key, value);
-  }
-  return best;
+  const tables = [raw, ...Object.values(raw ?? {})];
+  return Object.fromEntries(DIFFS.map((diff) => {
+    const scores = tables.map((table) => table?.[diff]).filter(Number.isFinite);
+    return [diff, Math.max(0, ...scores)];
+  }));
 }
 
 /** `getStorage` is called on each access: reading `localStorage` itself can throw. */
@@ -59,7 +55,11 @@ export function createStore(getStorage = () => localStorage) {
       const age = validAge(v);
       if (age !== null) write(KEYS.player, JSON.stringify({ age }));
     },
-    saveRecords(records) { write(KEYS.records, JSON.stringify(bestScores(records))); },
+    /** Merged with what is stored: another tab may have saved a better score. */
+    saveRecords(records) {
+      const merged = bestScores([bestScores(readJson(KEYS.records)), bestScores(records)]);
+      write(KEYS.records, JSON.stringify(merged));
+    },
 
     /** What an earlier visit left; null where there is nothing usable. Rewrites the
      *  entries that used to hold a name before anything else reads them. */
@@ -68,10 +68,8 @@ export function createStore(getStorage = () => localStorage) {
       const grade = read(KEYS.grade);
       const age = validAge(readJson(KEYS.player)?.age);
       const records = bestScores(readJson(KEYS.records));
-      if (read(KEYS.player) !== null) {
-        if (age === null) drop(KEYS.player);
-        else store.saveAge(age);
-      }
+      if (age === null) drop(KEYS.player);
+      else store.saveAge(age);
       if (read(KEYS.records) !== null) store.saveRecords(records);
       return {
         lang: LANGS.includes(lang) ? lang : null,
@@ -79,6 +77,13 @@ export function createStore(getStorage = () => localStorage) {
         age,
         records
       };
+    },
+
+    /** Another tab wrote: the best scores of both. A tab still open on an earlier
+     *  version writes the name again, so its entries are cleaned at once. */
+    sync(records) {
+      store.saveRecords(records);
+      return store.load().records;
     }
   };
   return store;

@@ -53,7 +53,7 @@ test('no writer lets a name through, whatever it is given', () => {
   const s = fakeStorage();
   const store = createStore(() => s);
   const writers = Object.keys(store).filter((k) => k !== 'load');
-  assert.deepEqual(writers.sort(), ['saveAge', 'saveGrade', 'saveLang', 'saveRecords']);
+  assert.deepEqual(writers.sort(), ['saveAge', 'saveGrade', 'saveLang', 'saveRecords', 'sync']);
   for (const w of writers) for (const v of given) store[w](v);
   assert.ok(s.written.length > 0, 'nothing was written: the check below would be empty');
   for (const [k, v] of s.written) assert.ok(!v.includes(NAME), `${k} was given a name: ${v}`);
@@ -78,6 +78,25 @@ test('a visit to an earlier version loses its names and keeps the rest', () => {
   assert.deepEqual(createStore(() => s).load().records, records, 'a second visit changes nothing');
 });
 
+test('a tab still open on an earlier version is cleaned, and no tab loses a better score', () => {
+  const s = fakeStorage();
+  const store = createStore(() => s);
+  store.saveRecords({ facile: 0, moyen: 500, expert: 0 });
+  s.setItem(KEYS.player, JSON.stringify({ name: NAME, age: 10 }));
+  s.setItem(KEYS.records, JSON.stringify({ [NAME]: { facile: 80, moyen: 20, expert: 0 } }));
+  const both = { facile: 80, moyen: 500, expert: 0 };
+  assert.deepEqual(store.sync({ facile: 0, moyen: 500, expert: 0 }), both);
+  assert.ok(!dump(s).includes(NAME), dump(s));
+  assert.deepEqual(JSON.parse(s.data.get(KEYS.player)), { age: 10 });
+
+  store.saveRecords({ facile: 1, moyen: 1, expert: 1 });
+  assert.deepEqual(store.load().records, { facile: 80, moyen: 500, expert: 1 });
+
+  /* app.js needs a DOM, so the line that calls sync is read here, not run. */
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.match(app, /addEventListener\('storage',[\s\S]{0,120}records = store\.sync\(records\)/);
+});
+
 test('an entry that cannot be read is cleaned too', () => {
   for (const player of [`{"name":"${NAME}"`, `{"name":"${NAME}"}`, `{"name":"${NAME}","age":99}`, `"${NAME}"`]) {
     const s = fakeStorage({ 'calcul-flash-player': player, 'calcul-flash-records': `{"${NAME}":` });
@@ -86,6 +105,21 @@ test('an entry that cannot be read is cleaned too', () => {
     assert.deepEqual(saved.records, ZERO);
     assert.ok(!dump(s).includes(NAME), dump(s));
   }
+});
+
+test('every language, age, grade and difficulty of the page can be saved', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const offered = (attr) => [...html.matchAll(new RegExp(`data-${attr}="([^"]+)"`, 'g'))].map((m) => m[1]);
+  const [ages, grades, diffs] = ['age', 'grade', 'diff'].map(offered);
+  assert.ok(ages.length > 1 && grades.length > 1 && diffs.length > 1);
+  const s = fakeStorage();
+  const store = createStore(() => s);
+  for (const lang of Object.keys(STR)) { store.saveLang(lang); assert.equal(store.load().lang, lang); }
+  for (const age of ages) { store.saveAge(+age); assert.equal(store.load().age, +age); }
+  for (const grade of grades) { store.saveGrade(grade); assert.equal(store.load().grade, grade); }
+  const records = Object.fromEntries(diffs.map((d, i) => [d, i + 1]));
+  store.saveRecords(records);
+  assert.deepEqual(store.load().records, records);
 });
 
 test('a first visit writes nothing, and blocked storage does not stop the game', () => {
@@ -127,6 +161,7 @@ test('the name field starts empty', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const field = html.match(/<input[^>]*id="pname"[^>]*>/)[0];
   assert.doesNotMatch(field, /\bvalue=/);
+  assert.match(field, /\bautocomplete="off"/, 'the browser may remember the name');
   assert.match(field, /\bplaceholder="Ton prénom"/);
   assert.ok(html.includes(`<p id="tagline">${STR.fr.tagline('')}</p>`), 'the static welcome line differs from the French one');
 });
