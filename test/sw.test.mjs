@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 
 const root = new URL('../', import.meta.url);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
@@ -17,4 +18,20 @@ test('every precached path exists', () => {
     if (p === '') continue;
     assert.doesNotThrow(() => readFileSync(new URL(p, root)), `sw.js precaches missing ${p}`);
   }
+});
+
+test('a new build is fetched past the browser cache, never from it', async () => {
+  const handlers = {};
+  let added = [];
+  const cache = { addAll: async (requests) => { added = requests; } };
+  runInNewContext(sw, {
+    self: { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: () => {} },
+    caches: { open: async () => cache },
+    Request: class { constructor(url, init) { this.url = url; this.cache = init?.cache; } }
+  });
+  let installed;
+  handlers.install({ waitUntil: (p) => { installed = p; } });
+  await installed;
+  assert.equal(added.length, shell.size);
+  for (const r of added) assert.equal(r.cache, 'reload', `${r.url ?? r} may come from the browser cache`);
 });

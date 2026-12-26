@@ -37,7 +37,11 @@ const SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    /* `reload` skips the browser's own cache (Pages allows it 10 minutes): without it a
+       new CACHE could be filled with the files of the previous build, and keep them. */
+    caches.open(CACHE)
+      .then((c) => c.addAll(SHELL.map((path) => new Request(path, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
   );
 });
 

@@ -5,6 +5,7 @@
 - The first name starts empty, and the game reads well without one. A typed name stays in the tab: it is never written to the device, and a name kept by an earlier version is removed the first time this one runs.
 - Records are now one best score per difficulty for the device, not one table per name. The best score of each difficulty is kept from the earlier tables. Language, school level and age are still remembered.
 - `js/store.js` is the only module that touches `localStorage`, and a test fails if a name is ever written there.
+- An update no longer keeps files of the previous build: the service worker fetches the new ones past the browser's cache.
 
 ## 2026.12.18.1
 
