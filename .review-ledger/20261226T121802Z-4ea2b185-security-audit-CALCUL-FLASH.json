@@ -1,0 +1,25 @@
+{
+ "ts": "2026-12-26T12:18:02Z",
+ "skill": "security-audit",
+ "session": "4ea2b185-588a-4613-aa5b-5389d3df688c",
+ "reader": "author",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "one comment line in CONTRIBUTING.md: the test suites are no longer listed by name",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "c857febce46d058c061398b7c11ccc392dde41ce",
+   "to": "c4f4109f16f600c8d04c838bb848322d859c8af3",
+   "commits": [
+    {
+     "sha": "c4f4109f16f600c8d04c838bb848322d859c8af3",
+     "patch_id": "aff4282dacaf04d890f1f4e2e72952107b1f0c41"
+    }
+   ]
+  }
+ ]
+}
