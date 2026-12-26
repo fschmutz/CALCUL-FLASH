@@ -1,0 +1,29 @@
+{
+ "ts": "2026-12-26T17:12:10Z",
+ "skill": "security-audit",
+ "session": "b3ad1fb0-ace3-4d02-9657-27839a09fa43",
+ "reader": "author",
+ "verdict": "clean",
+ "findings_open": 0,
+ "report": "no new origin, secret, storage key, HTML sink or dependency; the worker deletes only caches with this game's prefix and still answers GET requests only",
+ "reason": "",
+ "fallback": false,
+ "repos": [
+  {
+   "repo": "CALCUL-FLASH",
+   "remote": "git@github.com:fschmutz/CALCUL-FLASH.git",
+   "from": "9f6babb703461c9908a8cc304829c5741a7d4cda",
+   "to": "ae2363bc2e2ff444fffe684814b180ed77c67d9a",
+   "commits": [
+    {
+     "sha": "e43640554e8313afee217ab32933f2eaedee575b",
+     "patch_id": "538f763116ed358601769d968e18c868533c9dba"
+    },
+    {
+     "sha": "ae2363bc2e2ff444fffe684814b180ed77c67d9a",
+     "patch_id": "9b16e9d4fd933e94023e0f578efaf3c6a4851b40"
+    }
+   ]
+  }
+ ]
+}
